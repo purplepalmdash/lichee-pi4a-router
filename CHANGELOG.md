@@ -2,6 +2,12 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.2.2] - 2026-12-22
+
+### Changed
+
+- 更新 `docs/screenshots/v2raya-dashboard.jpg` 为当前 TPROXY 模式的 v2rayA 仪表板截图；同步更新 `docs/install.md` 图注（节点名称已打码）。
+
 ## [0.2.1] - 2026-12-22
 
 ### Changed

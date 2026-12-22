@@ -111,9 +111,9 @@ systemctl status dnsmasq-lan hostapd-lan v2raya luci-lite --no-pager | head -40
    - 允许局域网的连接：开
    - 规则端口分流模式：大陆白名单模式
 
-![v2rayA 面板：核心运行、大陆白名单 / 透明代理设置](screenshots/v2raya-dashboard.jpg)
+![v2rayA 仪表板：核心运行、大陆白名单 / TPROXY 透明代理设置](screenshots/v2raya-dashboard.jpg)
 
-   > 说明：上图是早期使用 `redirect` 模式时的面板截图；现在请把「透明代理/系统代理实现方式」选为 **TPROXY**，其余设置（核心运行、大陆白名单模式、允许局域网连接、开启 IP 转发、规则端口分流）保持一致。
+   > 图示：核心状态「正在运行（V2rayaCore 2.5.18）」；透明代理/系统代理「启用：大陆白名单模式」，实现方式 **tproxy**；规则端口的分流模式「大陆白名单模式」；「允许局域网的连接」「开启 IP 转发」均打开。右侧节点名称已打码。
 
 4. DNS 设置（三张规则）：
    | 规则 | DNS 服务器 | 出口 | 域名列表 |
