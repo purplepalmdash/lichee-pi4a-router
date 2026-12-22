@@ -63,19 +63,34 @@
 - 测试期间板子 `thermal_zone0` 在 **49–52.4°C** 之间，负载回落至 ~0.7，无过热或降频迹象。
 - **WiFi 吞吐未测**：板载 RTL8723DS 为 2.4GHz 802.11n 1T1R（PHY 上限 150Mbps，单流 72Mbps 档），预期实际吞吐为数十 Mbps；如需实测，用手机连接 `LicheePi-4A` 跑一次测速/下载即可补入本节。
 
-## 长稳测试（#0017，进行中）
+## 长稳测试（#0017，提前结束，约 31 分钟部分结果）
 
-- 启动：2026-12-22 16:29:30（计划 1 小时，约 17:29 结束）。
-- 基准机（Lenovo）侧：`sudo systemd-run --unit=proxy-soak` 运行 `/home/test/proxy-soak/soak.sh`，每轮：OVH 20MB 代理下载 + 阿里云 10MB 国内直连下载 + google 204，间隔 5s；日志 `/home/test/proxy-soak/soak.csv`，结束后生成 `soak.summary`。
-- 板子侧：`/root/soak/board_soak.py`（后台运行）每 5 秒采样 CPU/load/内存/温度/PWM/end1 速率/v2raya_core RSS；日志 `/root/soak/board.csv`，结束后生成 `/root/soak/board.summary`。
-- 结束后把汇总结果补记到本节并关闭 `#0017`。
+- 启动 2026-12-22 16:29:30；**按用户要求于 17:00 左右提前结束**（用户计划重刷板子做全新安装验证），实际采样 1885 秒（约 31.4 分钟）。
+- 基准机（Lenovo）侧：`systemd-run --unit=proxy-soak` 运行 `/home/test/proxy-soak/soak.sh`，每轮 OVH 20MB 代理下载 + 阿里云 10MB 国内直连下载 + google 204，间隔 5s；提前停止后手工汇总 `/home/test/proxy-soak/soak.csv`。
+- 板子侧：`/root/soak/board_soak.py` 每 5 秒采样 CPU/load/内存/温度/PWM/end1 速率/v2raya_core RSS（378 个样本）。
+
+**部分结果（31.4 分钟）**
+
+| 指标 | 结果 |
+| --- | --- |
+| 代理下载（OVH 20MB/轮） | 100 轮：成功 93/100（93%），成功轮平均 **20.4 Mbps**（min 1.6 / max 30.1） |
+| 国内直连（阿里云 10MB/轮） | 100 轮：成功 92/100（92%），成功轮平均 **101.5 Mbps**（min 46.5 / max 319） |
+| `google/generate_204` | 91/100 成功 |
+| 板子 CPU | 平均 6.4%，峰值 23.7% |
+| load1 | 平均 0.2，峰值 0.5 |
+| 温度 | cpu-thermal 平均 50.1°C / 峰值 53.0°C；dev-thermal 平均 48.3°C / 峰值 49.7°C |
+| 内存 | MemAvailable 平均 15210 MB（最低 15192 MB） |
+| v2raya_core RSS | 95–96 MB，全程平稳 |
+| end1 收/发 | 平均 13.0 / 0.3 Mbps，峰值 51.9 / 1.1 Mbps |
+
+结论：31 分钟持续代理+直连混合负载下，CPU/温度/内存/core RSS 均稳定，无异常；失败轮主要集中在少数 curl 超时（代理/镜像波动）。完整 1 小时长稳与 WiFi 2.4G 吞吐未完成（提前结束）；如需可重刷后另跑。
 
 ## 结论与建议
 
 1. 有线桥接/本地链路：约 **940 Mbps**，接近千兆线速。
 2. 板子 NAT 路由转发（单流）：约 **540–555 Mbps**；家用 ≤500M 足够，千兆宽带需接受约一半速率。
 3. 透明代理出海（单流，VLESS/TLS）：约 **36 Mbps**，CPU 约 1 核；4K 视频可用，高带宽下载不适合。
-4. 温度与稳定性在本次短时测试中正常；长期运行稳定性（≥1 小时）未做专门观察，可在后续压测补。
+4. 温度与稳定性：短时/31 分钟混合负载测试中 CPU、温度（≤53°C）、内存、core RSS 均稳定；完整 1 小时长稳与 WiFi 2.4G 吞吐未完成（长稳测试因重刷提前结束）。
 
 ## 可复现命令（摘要）
 

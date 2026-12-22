@@ -70,7 +70,7 @@
 - [x] `#0015` 部署 v2rayA 与订阅管理（面板 0.0.0.0:2017 仅家庭局域网放行；订阅/代理组就绪；重启自恢复）
 - [x] `#0016` 配置透明代理与 DNS 分流（redirect + 大陆白名单，DNS 默认上游 tcp://8.8.8.8 via proxy；实机确认海外可访问）
 - [x] `#0018` 整机重启后服务自恢复验证 → 通过（[docs/reboot-verification.md](docs/reboot-verification.md)）
-- [ ] `#0017` 透明代理性能与稳定性基线 → 吞吐基线已完成（[docs/benchmark.md](docs/benchmark.md)），1h 长稳待补
+- [x] `#0017` 透明代理性能与稳定性基线 → 吞吐基线完成；长稳 31 分钟部分结果（按用户要求提前结束，重刷前）记录于 [docs/benchmark.md](docs/benchmark.md)
 
 **退出标准**：LAN 客户端零配置透明代理生效；订阅可自动更新；DNS 无泄漏；有吞吐与稳定性数据；停用服务即恢复直连。
 

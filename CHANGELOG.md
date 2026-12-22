@@ -2,6 +2,13 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.2.3] - 2026-12-22
+
+### Changed
+
+- 按用户要求提前结束 `#0017` 长稳测试（重刷前，运行约 31.4 分钟/1885s）：代理下载成功率 93%（平均 20.4 Mbps），国内直连 92%（平均 101.5 Mbps），google 204 91/100；板子 CPU 平均 6.4%/峰值 23.7%，cpu-thermal 峰值 53.0°C，可用内存最低 15192 MB，v2raya_core RSS 稳定 95–96 MB。结果记入 `docs/benchmark.md` 并关闭 `#0017`。
+- `install.sh` 加固：DERIVED 输出用 shlex 引号（防止含特殊字符的密码 eval 出错）；v2rayA 下载失败时自动改用 GitHub API asset 地址重试（fallback），并支持优先使用 `vendor/v2raya_2.5.18_riscv64.deb`。
+
 ## [0.2.2] - 2026-12-22
 
 ### Changed

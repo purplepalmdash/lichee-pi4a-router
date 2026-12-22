@@ -87,7 +87,7 @@ GitHub 上的 Issues / Projects 看板由本仓库 `issues/` 与 `pm/` 目录同
 | [#0015](issues/0015-deploy-v2raya.md) | 部署 v2rayA 与订阅管理 | P2 | M5 | 已完成 |
 | [#0016](issues/0016-transparent-proxy-dns.md) | 配置透明代理与 DNS 分流（TUN/TPROXY） | P2 | M5 | 已完成（海外已通） |
 | [#0018](issues/0018-reboot-persistence-check.md) | 整机重启后服务自恢复验证 | P2 | M1 | 已完成 |
-| [#0017](issues/0017-proxy-benchmark.md) | 透明代理性能与稳定性基线 | P3 | M5 | 进行中（吞吐已完成，长稳待补） |
+| [#0017](issues/0017-proxy-benchmark.md) | 透明代理性能与稳定性基线 | P3 | M5 | 已完成（长稳提前结束：31min 部分结果） |
 | [#0012](issues/0012-npu-evaluation.md) | 评估 VHA NPU 在软路由上的可用性 | P3 | 待定 | 待开始 |
 
 ## 目录结构

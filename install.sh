@@ -43,6 +43,7 @@ DNS2="180.76.76.76"
 HOSTAPD_URL="https://mirrors.tuna.tsinghua.edu.cn/debian/pool/main/w/wpa/hostapd_2.10-24%2Bdeb13u1_riscv64.deb"
 HOSTAPD_SHA="cb66b844e7312ed1852c38346916e3da1c1bd856f8c689f07c67dce3dd409384"
 V2RAYA_URL="https://github.com/v2rayA/v2rayA/releases/download/v2.5.18/installer_debian_riscv64_2.5.18.deb"
+V2RAYA_API_URL="https://api.github.com/repos/v2rayA/v2rayA/releases/assets/895698035"
 V2RAYA_SHA="b7f2cea94440671c6c85e49739118d3c9c80b90ef57e9b93813007aa7ff9562e"
 
 usage() {
@@ -105,7 +106,7 @@ done
 # ---- 参数校验与默认值计算 ----
 NL_LEASE="$LEASE_HOURS"
 DERIVED="$(python3 - "$LAN_IP" "$LAN_PREFIX" "$DHCP_START" "$DHCP_END" "$NL_LEASE" "$WIFI_SSID" "$WIFI_PASSWORD" "$ADMIN_PASSWORD" <<'PY'
-import sys, ipaddress, secrets
+import sys, ipaddress, secrets, shlex
 lan_ip, prefix, ds, de, lease, ssid, wpw, apw = sys.argv[1:9]
 try:
     iface = ipaddress.ip_interface("%s/%s" % (lan_ip, prefix))
@@ -142,15 +143,15 @@ if not (8 <= len(wpw) <= 63) or any(not (32 <= ord(c) <= 126) for c in wpw):
     raise SystemExit("WiFi 密码需为 8–63 个可打印 ASCII 字符")
 if not apw:
     apw = secrets.token_urlsafe(9)
-print("LAN_IP=%s" % iface.ip)
-print("LAN_PREFIX=%s" % net.prefixlen)
-print("LAN_NETMASK=%s" % net.netmask)
-print("LAN_CIDR=%s" % net.with_prefixlen)
-print("DHCP_START=%s" % ipaddress.IPv4Address(s))
-print("DHCP_END=%s" % ipaddress.IPv4Address(e))
-print("LEASE_HOURS=%s" % int(lease))
-print("WIFI_PASSWORD=%s" % wpw)
-print("ADMIN_PASSWORD=%s" % apw)
+print("LAN_IP=%s" % shlex.quote(str(iface.ip)))
+print("LAN_PREFIX=%s" % shlex.quote(str(net.prefixlen)))
+print("LAN_NETMASK=%s" % shlex.quote(str(net.netmask)))
+print("LAN_CIDR=%s" % shlex.quote(str(net.with_prefixlen)))
+print("DHCP_START=%s" % shlex.quote(str(ipaddress.IPv4Address(s))))
+print("DHCP_END=%s" % shlex.quote(str(ipaddress.IPv4Address(e))))
+print("LEASE_HOURS=%s" % shlex.quote(str(int(lease))))
+print("WIFI_PASSWORD=%s" % shlex.quote(str(wpw)))
+print("ADMIN_PASSWORD=%s" % shlex.quote(str(apw)))
 PY
 )" || die "参数校验失败"
 eval "$DERIVED"
@@ -161,7 +162,7 @@ download_file() {
   python3 - "$url" "$dst" <<'PY'
 import sys, urllib.request
 url, dst = sys.argv[1], sys.argv[2]
-req = urllib.request.Request(url, headers={"User-Agent": "lichee-pi4a-router-installer"})
+req = urllib.request.Request(url, headers={"User-Agent": "lichee-pi4a-router-installer", "Accept": "application/octet-stream"})
 with urllib.request.urlopen(req, timeout=180) as r, open(dst, "wb") as f:
     while True:
         b = r.read(1 << 20)
@@ -208,10 +209,16 @@ if [ ! -x /usr/sbin/hostapd ]; then
 fi
 
 if [ ! -x /usr/bin/v2raya ] || [ ! -x /usr/bin/v2raya_core ]; then
+  if [ -z "$V2RAYA_DEB" ] && [ -f "$REPO_DIR/vendor/v2raya_2.5.18_riscv64.deb" ]; then
+    V2RAYA_DEB="$REPO_DIR/vendor/v2raya_2.5.18_riscv64.deb"
+  fi
   if [ -z "$V2RAYA_DEB" ]; then
     V2RAYA_DEB="/tmp/v2raya_2.5.18_riscv64.deb"
     log "下载 v2rayA 2.5.18 riscv64 deb（约 31MB）..."
-    download_file "$V2RAYA_URL" "$V2RAYA_DEB" || die "v2rayA 下载失败。可在电脑下载 installer_debian_riscv64_2.5.18.deb 后传到板子并用 --v2raya-deb 指定。"
+    download_file "$V2RAYA_URL" "$V2RAYA_DEB" || {
+      log "直接从 release 下载失败，改用 GitHub API asset 地址重试..."
+      download_file "$V2RAYA_API_URL" "$V2RAYA_DEB"
+    } || die "v2rayA 下载失败。可在电脑下载 installer_debian_riscv64_2.5.18.deb 后传到板子并用 --v2raya-deb 指定。"
   fi
   check_sha256 "$V2RAYA_DEB" "$V2RAYA_SHA"
   dpkg -i "$V2RAYA_DEB" || { apt-get -f install -y -qq || true; dpkg -i "$V2RAYA_DEB"; } || die "v2rayA 安装失败"
