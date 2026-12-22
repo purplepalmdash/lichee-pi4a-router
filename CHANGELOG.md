@@ -2,6 +2,12 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.26] - 2026-12-22
+
+### Added
+
+- 文档 `docs/dashboard.md` 追加 3 张 2018 状态页截图（系统/内存存储、网络、无线），图片存于 `docs/screenshots/`（无线截图的 BSSID/MAC 已打码）。
+
 ## [0.1.25] - 2026-12-22
 
 ### Added

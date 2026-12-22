@@ -51,4 +51,18 @@
 
 状态页顶栏“网络设置”进入 `/config`：提供 **LAN 接口**（IPv4 地址/子网掩码）、**DHCP 服务器**（起始/结束地址、租期小时数）、**WiFi 设置**（SSID 与密码，当前默认密码明文可见）与 **端口转发**（增删改、启停、保存并应用）四个标签页，底部提供 **Factory Reset** 一键恢复默认。配置操作需要管理密码（HTTP Basic，用户名 `admin`，密码在板子 `/etc/luci-lite/admin_password`）；只读状态页仍无需密码。详见 [config-management.md](config-management.md)。
 
+## 页面截图（2026-12-22）
+
+### 状态页：系统 + 内存/存储
+
+![状态页：系统、内存、存储](screenshots/status-system-memory-storage.jpg)
+
+### 状态页：网络（WAN/LAN 实时速率与接口表）
+
+![状态页：网络](screenshots/status-network.jpg)
+
+### 状态页：无线（无线网卡信息与关联终端；截图中的 BSSID/MAC 已打码）
+
+![状态页：无线](screenshots/status-wireless.jpg)
+
 > AI生成
