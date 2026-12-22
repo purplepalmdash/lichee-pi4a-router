@@ -23,6 +23,13 @@ milestone: M5 透明代理与智能分流（Passwall 类）
 
 - 用户确认：手机/电脑连接 WiFi 后**海外站点可访问**。`#0016` 功能目标达成，关闭。
 
+## 补充：切换 TPROXY 模式（2026-12-22 晚，关闭后）
+
+- 用户在面板把实现方式从 `redirect` 改为 `tproxy`；v2rayA 生成 `ip rule fwmark 0x40/0xc0 lookup 100` 与 tproxy 规则（TCP/UDP 均接管），监听 `52345/52353`。
+- 由于 TPROXY 保留原始 dport，原 `dport 52345` 放行不匹配，TCP 全被本机 input drop 丢弃；已在 `configs/nftables.conf` 增加 `iifname "br0" meta mark & 0x000000c0 == 0x00000040 accept` 并加载到 `/etc/nftables.conf`。
+- veth/netns 模拟客户端验证：DNS google 745ms、baidu 4ms；HTTPS google 204（579ms）、baidu 200（237ms）；UDP DNS `8.8.8.8:53` 461ms。
+- 注：若日后回切 `redirect`，原端口放行规则仍保留；若切 `tun`，还需 forward 放行 `br0 → tun`。
+
 ## 当前状态（2026-12-22）
 
 - 基础网络已通：LAN `10.171.172.1/24`、dnsmasq、NAT 已验证；无线客户端可上国内站点。

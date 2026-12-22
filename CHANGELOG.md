@@ -2,6 +2,12 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.13] - 2026-12-22
+
+### Fixed
+
+- 适配 v2rayA `tproxy` 模式：`configs/nftables.conf` 放行 `br0` 侧 TPROXY 标记（`meta mark & 0xc0 == 0x40`），修复 TPROXY 保留原端口导致 TCP 被 input drop 的问题；veth/netns 验证 TCP/UDP/DNS 正常。
+
 ## [0.1.12] - 2026-12-22
 
 ### Added

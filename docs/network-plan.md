@@ -109,4 +109,15 @@ flowchart LR
 - **验证**（veth/netns 模拟 LAN 客户端）：google/youtube 解析成功；HTTPS google 204（656ms）、google 200（593ms）、youtube 200（788ms）、baidu 200（108ms）。
 - **限制**：redirect 只代理 TCP；UDP（除 DNS）直连，浏览器 QUIC 会回退 TCP。如需 UDP 全代理可改 `tun`，同时要在 `table ip router` forward 放行 `br0 → TUN`。
 
+### 切换为 TPROXY 模式（2026-12-22 晚）
+
+用户将 v2rayA 透明代理实现方式由 `redirect` 改为 **`tproxy`**（大陆白名单模式不变）：
+
+- 生成 `ip rule`：`from all fwmark 0x40/0xc0 lookup 100`；`ip route show table 100` → `local default dev lo scope host`。
+- `table inet v2raya` 改为 prerouting 标记（`0x40`）+ `tproxy ip to 127.0.0.1:52345`，TCP/UDP 均接管；DNS 仍经 `redirect to :52353`。
+- 监听：`*:52345`、`*:52353`（udp）、`*:52353`（tcp）。
+- **nft 配合**：TPROXY 保留原始端口，`dport 52345` 匹配不到，需要额外放行 mark：
+  `iifname "br0" meta mark & 0x000000c0 == 0x00000040 accept`（已加入 `configs/nftables.conf` 并加载；原 redirect 端口放行规则保留兼容）。
+- **验证**（veth/netns 模拟 LAN 客户端）：DNS google 745ms、baidu 4ms；HTTPS google 204（579ms）、baidu 200（237ms）；UDP DNS 直查 `8.8.8.8:53` 461ms。TCP/UDP 均可经代理。
+
 > AI生成
