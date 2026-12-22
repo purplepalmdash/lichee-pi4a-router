@@ -63,6 +63,13 @@
 - 测试期间板子 `thermal_zone0` 在 **49–52.4°C** 之间，负载回落至 ~0.7，无过热或降频迹象。
 - **WiFi 吞吐未测**：板载 RTL8723DS 为 2.4GHz 802.11n 1T1R（PHY 上限 150Mbps，单流 72Mbps 档），预期实际吞吐为数十 Mbps；如需实测，用手机连接 `LicheePi-4A` 跑一次测速/下载即可补入本节。
 
+## 长稳测试（#0017，进行中）
+
+- 启动：2026-12-22 16:29:30（计划 1 小时，约 17:29 结束）。
+- 基准机（Lenovo）侧：`sudo systemd-run --unit=proxy-soak` 运行 `/home/test/proxy-soak/soak.sh`，每轮：OVH 20MB 代理下载 + 阿里云 10MB 国内直连下载 + google 204，间隔 5s；日志 `/home/test/proxy-soak/soak.csv`，结束后生成 `soak.summary`。
+- 板子侧：`/root/soak/board_soak.py`（后台运行）每 5 秒采样 CPU/load/内存/温度/PWM/end1 速率/v2raya_core RSS；日志 `/root/soak/board.csv`，结束后生成 `/root/soak/board.summary`。
+- 结束后把汇总结果补记到本节并关闭 `#0017`。
+
 ## 结论与建议
 
 1. 有线桥接/本地链路：约 **940 Mbps**，接近千兆线速。

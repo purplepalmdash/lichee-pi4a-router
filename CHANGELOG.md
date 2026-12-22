@@ -2,6 +2,13 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.25] - 2026-12-22
+
+### Added
+
+- 新增 `docs/architecture.md`：总体架构 Mermaid 图、分层说明（物理拓扑、nftables、服务、2018 采集/配置、流量路径、持久化、端口/文件清单、边界）。
+- `#0017` 1 小时长稳测试于 16:29 启动（Lenovo `proxy-soak` + 板子 `/root/soak` 采样），进度记录在 `docs/benchmark.md`。
+
 ## [0.1.24] - 2026-12-22
 
 ### Changed

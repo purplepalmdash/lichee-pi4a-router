@@ -33,7 +33,7 @@
 | 桌面 | XFCE + lightdm，Chromium 109，Python 3.11（无 pip），OpenJDK 17 |
 | 工具链 | **未安装** gcc/g++/make/cmake/git/curl/wget/docker/podman |
 
-详细摸底见 [docs/hardware-survey.md](docs/hardware-survey.md)，网口验证见 [docs/nic-verification.md](docs/nic-verification.md)，网络规划见 [docs/network-plan.md](docs/network-plan.md)，透明代理评估见 [docs/transparent-proxy.md](docs/transparent-proxy.md)，无线 AP 见 [docs/wifi-ap.md](docs/wifi-ap.md)，NPU 排查见 [docs/npu-vha.md](docs/npu-vha.md)。
+详细摸底见 [docs/hardware-survey.md](docs/hardware-survey.md)，网口验证见 [docs/nic-verification.md](docs/nic-verification.md)，网络规划见 [docs/network-plan.md](docs/network-plan.md)，透明代理评估见 [docs/transparent-proxy.md](docs/transparent-proxy.md)，架构说明见 [docs/architecture.md](docs/architecture.md)，无线 AP 见 [docs/wifi-ap.md](docs/wifi-ap.md)，NPU 排查见 [docs/npu-vha.md](docs/npu-vha.md)。
 
 ## 里程碑
 
