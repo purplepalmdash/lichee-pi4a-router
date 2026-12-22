@@ -10,19 +10,26 @@ milestone: M1 软路由基础平台
 
 ## 检查清单
 
-- [ ] `br0` 自动 UP，`10.171.172.1/24`；`end0`、`wlan0` 在桥下（`ip -br link show master br0`）
-- [ ] `/proc/sys/net/ipv4/ip_forward` = 1
-- [ ] `nft list tables` 含 `table ip router`（以及 v2rayA 启动后生成的 `inet v2raya*`）
-- [ ] `dnsmasq-lan` 运行、监听 `10.171.172.1:53`，DHCP 正常
-- [ ] `hostapd-lan` 运行：`state=ENABLED`、SSID `LicheePi-4A`、信道 6
-- [ ] `v2raya` 面板（监听地址按当前配置）与 `v2raya_core` 自动运行；透明代理（redirect）生效
-- [ ] WiFi 客户端（或 veth 模拟）重启后可正常解析并访问海外/国内站点
-- [ ] 记录耗时与任何需要手工修复的项
+- [x] `br0` 自动 UP，`10.171.172.1/24`；`wlan0` 在桥下（`end0` 无网线 → unavailable，`lan-port-end0` 待插线）
+- [x] `/proc/sys/net/ipv4/ip_forward` = 1
+- [x] `nft list tables` 含 `table ip router`、`inet v2raya`、`inet v2raya_dns`
+- [x] `dnsmasq-lan` 运行、监听 `10.171.172.1:53`，DHCP 正常
+- [x] `hostapd-lan` 运行：`state=ENABLED`、SSID `LicheePi-4A`、信道 6
+- [x] `v2raya`（`0.0.0.0:2017`）与 `v2raya_core` 自动运行；透明代理（redirect）生效
+- [x] veth/netns 模拟客户端重启后可正常解析并访问海外/国内站点（google 204、baidu 200）
+- [x] 耗时与任何需要手工修复的项已记录（21s 恢复，无需手工）
 
 ## 验收标准
 
-- [ ] 重启后全部检查项通过（无手工介入）
-- [ ] 结果记录到 `docs/`，若有不自恢复项则修复并复测
-- [ ] 失败项另开 Issue 跟踪
+- [x] 重启后全部检查项通过（无手工介入）
+- [x] 结果记录到 `docs/reboot-verification.md`
+- [x] 失败项另开 Issue 跟踪（无失败项）
+
+## 结果（2026-12-22）
+
+- 重启前加固了服务单元（设备单元排序、`StartLimitIntervalSec=0`、hostapd 预热 wlan0、v2raya 改为 `0.0.0.0:2017`）。
+- 13:25:24 发起重启，约 21 秒后恢复 SSH。
+- 重启后所有服务自动恢复，veth/netns 模拟客户端实测通过；无手工介入。
+- 详见 `docs/reboot-verification.md`。
 
 > AI生成

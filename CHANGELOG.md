@@ -2,6 +2,13 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.12] - 2026-12-22
+
+### Added
+
+- 重启前加固服务启动：`dnsmasq-lan.service` / `hostapd-lan.service` 增加设备单元排序（br0/wlan0）与 `StartLimitIntervalSec=0`，hostapd 增加 `ExecStartPre ip link set wlan0 up`，v2raya 监听改为 `0.0.0.0:2017`。
+- 完成 `#0018` 整机重启验证：13:25:24 重启，约 21s 恢复；br0/ip_forward/nftables/dnsmasq/hostapd/v2rayA+core 全部自动恢复，veth/netns 客户端实测 google 204、baidu 200。新增 `docs/reboot-verification.md`。
+
 ## [0.1.11] - 2026-12-22
 
 ### Changed

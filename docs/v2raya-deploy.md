@@ -25,9 +25,10 @@
 ## 服务配置
 
 - 默认 unit 里 `ExecStart=/usr/bin/v2raya --log-disable-timestamp`，监听 `0.0.0.0:2017`。
-- 为避免面板暴露在 WAN 侧，在 LAN 未建好前加了 drop-in，**临时监听 `192.168.1.80:2017`**：
+- 为避免面板暴露在 WAN 侧，在 LAN 未建好前加了 drop-in：
   - 板子：`/etc/systemd/system/v2raya.service.d/override.conf`
   - 仓库模板：[configs/v2raya.service.d/override.conf](../configs/v2raya.service.d/override.conf)
+  - 重启验证后监听改为 **`0.0.0.0:2017`**（不再依赖端1 DHCP 地址就绪），访问仍由 nftables `table ip router` 限制（仅 end1/br0 的 tcp/2017 放行）。
 - 启用方式：链接到 `/etc/systemd/system/multi-user.target.wants/v2raya.service`，随后 `service v2raya start`。
 - LAN（`10.171.172.0/24`）建好后，要把监听地址改为 `10.171.172.1:2017` 再重启服务。
 
@@ -43,8 +44,8 @@ HTTP GET http://192.168.1.80:2017/ -> 200
 
 ## 用户侧状态
 
-- 2026-12-22：用户已完成管理员注册、订阅导入与代理组配置；`v2raya_core` 已启动（`/etc/v2raya/config.js`，监听 `127.0.0.1:20170/20171/20172`、`127.2.0.17:53`）。
-- 面板目前仍临时监听 `192.168.1.80:2017`；LAN 连通后改为 `10.171.172.1:2017`（只对 LAN 开放）。
+- 2026-12-22：用户完成管理员注册、订阅导入与代理组配置；`v2raya_core` 启动（`/etc/v2raya/config.json`，监听 `127.0.0.1:20170/20171/20172`、`127.2.0.17:53`；透明代理 redirect 监听 52345/52353）。
+- 面板监听：已从 `192.168.1.80:2017` 改为 `0.0.0.0:2017`（防火墙限制来源端口），重启后自动恢复已验证（见 `docs/reboot-verification.md`）。
 
 ## 回退 / 卸载
 

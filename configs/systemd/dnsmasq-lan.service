@@ -1,8 +1,9 @@
 [Unit]
 Description=dnsmasq LAN DHCP/DNS for Lichee Pi 4A router
-Documentation=file:///home/dash/Code/lichee-pi4a-router/docs/network-plan.md
-After=network.target
-Wants=network.target
+Documentation=file:///home/dash/Code/tele/memory/lichee-pi4a-router/docs/network-plan.md
+After=network.target NetworkManager.service sys-subsystem-net-devices-br0.device
+Wants=network.target sys-subsystem-net-devices-br0.device
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple

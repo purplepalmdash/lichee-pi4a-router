@@ -1,11 +1,13 @@
 [Unit]
 Description=hostapd AP on wlan0 (bridge br0) for Lichee Pi 4A router
 Documentation=file:///home/dash/Code/tele/memory/lichee-pi4a-router/docs/wifi-ap.md
-After=network.target
-Wants=network.target
+After=network.target sys-subsystem-net-devices-br0.device sys-subsystem-net-devices-wlan0.device
+Wants=network.target sys-subsystem-net-devices-br0.device sys-subsystem-net-devices-wlan0.device
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
+ExecStartPre=/usr/bin/ip link set dev wlan0 up
 ExecStart=/usr/sbin/hostapd /etc/hostapd/lan.conf
 Restart=on-failure
 RestartSec=2
