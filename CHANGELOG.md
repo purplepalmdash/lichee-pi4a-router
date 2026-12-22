@@ -2,6 +2,12 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.2.5] - 2026-12-22
+
+### Changed
+
+- 按用户要求关闭剩余两个 Issue：`#0009` WireGuard → 暂缓（待上级路由端口映射/公网 IP 或中继），`#0012` VHA NPU → 不做（软路由无场景、用户态 SDK 缺失）。同步 README / ROADMAP 状态。
+
 ## [0.2.4] - 2026-12-22
 
 ### Changed
