@@ -64,4 +64,11 @@ th1520-dwmac ffe7070000.ethernet: Enable RX Mitigation via HW Watchdog Timer
 - 两口 MAC 连续（`…4d:27` / `…4d:28`），由同一控制器 IP 生成。
 - 后续 LAN/WAN 角色按上述规划写入 `docs/network-plan.md`（#0002）。
 
+## 实际接树莓派验证（2026-12-22）
+
+- `end0` 接入 Raspberry Pi 后 carrier 变为 1、operstate `up`，LOWER_UP。
+- NetworkManager 连接 `lan-port-end0` 自动激活（`nmcli device status` → end0 connected / lan-port-end0），`end0` 自动加入 `br0`（`ip -br link show master br0` 同时列出 `end0` 与 `wlan0`）。
+- dnsmasq 为树莓派分配 `10.171.172.131`（hostname `Raspberry-Pi-4`）；`ip neigh` 显示 REACHABLE，板子 ping 约 0.6ms。
+- 结论：确认 `end0` 自动入桥正常，LAN 链路可用。
+
 > AI生成

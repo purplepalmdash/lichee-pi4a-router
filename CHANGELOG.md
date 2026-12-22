@@ -2,6 +2,13 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.15] - 2026-12-22
+
+### Changed
+
+- LAN 实接验证：`end0` 接入树莓派后 `lan-port-end0` 自动激活并加入 `br0`，树莓派获得 DHCP `10.171.172.131`（`Raspberry-Pi-4`），ping 约 0.6ms；记录到 `docs/nic-verification.md`。
+- 关闭 `#0005`（WAN DHCP 正常、重启自恢复）与 `#0007`（WiFi/LAN 验证通过，吞吐移交 `#0008`/`#0017`）；吞吐项已拆至 #0008/#0017。
+
 ## [0.1.14] - 2026-12-22
 
 ### Changed
