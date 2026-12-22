@@ -80,7 +80,7 @@ flowchart LR
 - **网桥**：NetworkManager 连接 `lan-bridge`（`br0`，`10.171.172.1/24`，`ipv4.never-default`）与 `lan-port-end0`（`end0` 桥端口，slave-type bridge）；原 `Wired connection 1`（end0 DHCP）已删除。`end0` 无网线时 `br0` 为 NO-CARRIER，插线后自动 up。
 - **转发**：`/etc/sysctl.d/99-lichee-router.conf` 设置 `net.ipv4.ip_forward=1`，已生效（`/proc/sys/net/ipv4/ip_forward=1`）。
 - **NAT/防火墙**：`/etc/nftables.conf`（模板 `configs/nftables.conf`）加载 `table ip router`：
-  - input 默认 drop，放行 lo/established、DHCP、SSH（end1 与 br0）、LAN 侧 53/67、ICMP
+  - input 默认 drop，放行 lo/established、DHCP、SSH（end1 与 br0）、LAN 侧 53/67、ICMP；**临时放行 end1 的 tcp/2017**（v2rayA 面板，迁移到 LAN 后删除）
   - forward 仅 `br0 → end1`
   - postrouting `10.171.172.0/24 oif end1 masquerade`
   - `nftables.service` 已 enabled（`sysinit.target.wants`）
