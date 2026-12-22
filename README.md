@@ -2,7 +2,7 @@
 
 把一块 **Sipeed Lichee Pi 4A（TH1520，RISC-V）** 改造成一台可用的软路由。
 
-- **设备**：Sipeed Lichee Pi 4A · TH1520 · 4×C910 @1.85GHz · 8GB RAM · 128GB eMMC
+- **设备**：Sipeed Lichee Pi 4A · TH1520 · 4×C910 @1.85GHz · 16GB RAM · 128GB eMMC
 - **系统**：Debian 13 (trixie) revyos · 内核 6.6.137-th1520
 - **地址**：`192.168.1.80`（end1，当前 DHCP）
 - **当前阶段**：`M0 硬件与基线摸底` 已完成，`M1 软路由基础平台` 进行中
@@ -25,7 +25,7 @@
 | --- | --- |
 | 型号 | Sipeed Lichee Pi 4A（`sipeed,lichee-pi-4a` / `thead,th1520`） |
 | CPU | 4 × T-Head C910，RV64GC，最高 1.85GHz；`xtheadvector` 因 Ghostwrite 被内核禁用 |
-| 内存 | 8GB 物理（系统可见 7.6GiB），CMA 预留 768MiB；另有 4GB swap |
+| 内存 | 16GB 物理（`free -m` total 15815 MB，`MemTotal` 16194568 kB），CMA 预留 768MiB；另有 4GB swap |
 | 存储 | eMMC Y2P128 116.5GiB：`/boot` 500M，`swap` 4G，`/` 112G（已用 3.6G） |
 | GPU | PowerVR / etnaviv GC620，`pvrsrvkm.service` 已启用，`/dev/dri` 齐全 |
 | NPU | VHA（`img,ax3386-nna`），驱动为模块 `vha`，默认未加载；手动 `modprobe vha` 后出现 `/dev/vha0`，用户态运行时未装 |

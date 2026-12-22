@@ -12,9 +12,11 @@
 | 频率 | 最高 1848 MHz，最低 300 MHz |
 | 缓存 | L1d 256 KiB / L1i 256 KiB（4 实例），L2 1 MiB |
 | 安全缓解 | Ghostwrite：`Mitigation; xtheadvector disabled` |
-| 内存总容量 | 8 GiB 物理（启动日志 `8386560K`），`free` 可见 total 7.6 GiB |
+| 内存总容量 | **16 GiB 物理**（`dmesg`：`16777216K` total；`MemTotal` 16194568 kB；`free -m` total 15815 MB） |
 | 预留内存 | CMA 768 MiB；另有若干 64 KiB～20 MiB 的 reserved-memory 节点 |
 | 温度（空闲） | cpu-thermal 50.9°C，dev-thermal 48.9°C |
+
+> **更正（2026-12-22 复核）**：此前的摸底记录把内存误记为 8 GiB，经 `free -m` 与 `/proc/meminfo` 复核，板子实际为 **16 GB 版本**（`MemTotal 16194568 kB`，`free -m` total 15815 MB）。下表及观察数据以复核结果为准。
 
 ## 2. 存储布局
 
@@ -82,7 +84,7 @@ eMMC：`mmcblk0` Y2P128，116.5 GiB，HS400。
 
 ## 7. 性能与容量观察（空闲基线）
 
-- 启动后 2 分钟：load average 0.58 / 0.54 / 0.22；内存 used 473 MiB，available 7.1 GiB；swap 0。
+- 启动后 2 分钟：load average 0.58 / 0.54 / 0.22；内存 used 约 511 MiB，available 15.3 GiB；swap 0。
 - 内存占用最大进程：`lightdm-gtk-greeter` ≈ 110 MiB，`Xorg` ≈ 56 MiB，PulseAudio ≈ 20 MiB。
 
 ## 8. 备忘与待确认

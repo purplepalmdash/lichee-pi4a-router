@@ -2,6 +2,16 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.1] - 2026-12-22
+
+### Added
+
+- 项目已发布到 GitHub（`purplepalmdash/lichee-pi4a-router`），同步创建 12 个标签、4 个里程碑、13 个 Issue。
+
+### Fixed
+
+- 更正内存容量记录：板子为 16GB 版本（之前误记为 8GB），同步更新 `README.md` 与 `docs/hardware-survey.md`。
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
