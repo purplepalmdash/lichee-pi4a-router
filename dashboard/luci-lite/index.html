@@ -45,6 +45,10 @@
   .dot.err { background: #ff6b6b; box-shadow: 0 0 0 3px rgba(255,107,107,.18); }
   main { max-width: 1120px; margin: 0 auto; padding: 20px 22px 60px; }
   h1 { font-size: 26px; margin: 6px 0 18px; font-weight: 600; color: #1d2c3b; }
+  .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 6px 0 18px; }
+  .page-head h1 { margin: 0; }
+  .btn-config { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 3px; background: var(--accent); color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .btn-config:hover { background: #255ec0; }
   section { margin-bottom: 26px; scroll-margin-top: 64px; }
   h2 { font-size: 20px; font-weight: 600; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #c9d2dc; color: #1d2c3b; }
   h3 { font-size: 16px; font-weight: 600; margin: 18px 0 8px; color: #2a3a4a; }
@@ -115,7 +119,10 @@
   <div class="live"><span class="dot" id="live-dot"></span><span id="updated">加载中…</span></div>
 </header>
 <main>
-  <h1>状态</h1>
+  <div class="page-head">
+    <h1>状态</h1>
+    <a class="btn-config" href="/config">网络设置 →</a>
+  </div>
   <div id="error" class="errbox" hidden></div>
 
   <section id="system">
