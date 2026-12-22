@@ -2,6 +2,13 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.16] - 2026-12-22
+
+### Changed
+
+- 用户决定 v2rayA 面板不做 LAN-only：保持 `0.0.0.0:2017`，nftables 仅放行家庭局域网 `end1`/`br0` 的 tcp/2017。
+- 更新 `#0015` 目标/验收并将状态置为完成；同步 README、ROADMAP、`configs/nftables.conf`、`configs/v2raya.service.d/override.conf`、`docs/v2raya-deploy.md`。
+
 ## [0.1.15] - 2026-12-22
 
 ### Changed

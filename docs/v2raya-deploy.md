@@ -30,7 +30,7 @@
   - 仓库模板：[configs/v2raya.service.d/override.conf](../configs/v2raya.service.d/override.conf)
   - 重启验证后监听改为 **`0.0.0.0:2017`**（不再依赖端1 DHCP 地址就绪），访问仍由 nftables `table ip router` 限制（仅 end1/br0 的 tcp/2017 放行）。
 - 启用方式：链接到 `/etc/systemd/system/multi-user.target.wants/v2raya.service`，随后 `service v2raya start`。
-- LAN（`10.171.172.0/24`）建好后，要把监听地址改为 `10.171.172.1:2017` 再重启服务。
+- **不做 LAN-only（用户决定，2026-12-22）**：v2rayA 面板保持在 `0.0.0.0:2017`，家庭局域网内 `end1` 与 `br0` 均放行 tcp/2017，其它接口默认 drop。无需迁移到 `10.171.172.1:2017`。
 
 当前验证：
 

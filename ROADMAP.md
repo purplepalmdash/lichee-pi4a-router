@@ -63,7 +63,7 @@
 目标：实现类似 OpenWrt Passwall 的体验——节点订阅自动更新、规则分流、LAN 透明代理、DNS 防污染。推荐方案 **v2rayA 2.5.18**（riscv64 deb，自带 core/geo 数据），详见 [docs/transparent-proxy.md](docs/transparent-proxy.md)。
 
 - [x] `#0014` 评估 Passwall 类透明代理方案（订阅 + 透明代理 + 分流）→ 采用 v2rayA
-- [ ] `#0015` 部署 v2rayA 与订阅管理（已安装并启动，待注册/订阅）
+- [x] `#0015` 部署 v2rayA 与订阅管理（面板 0.0.0.0:2017 仅家庭局域网放行；订阅/代理组就绪；重启自恢复）
 - [x] `#0016` 配置透明代理与 DNS 分流（redirect + 大陆白名单，DNS 默认上游 tcp://8.8.8.8 via proxy；实机确认海外可访问）
 - [x] `#0018` 整机重启后服务自恢复验证 → 通过（[docs/reboot-verification.md](docs/reboot-verification.md)）
 - [ ] `#0017` 透明代理性能与稳定性基线
