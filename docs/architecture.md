@@ -45,7 +45,8 @@ flowchart TB
   END1 --> NFT
   NFT --> BR
   NFT --> TP
-  TP <--> V2RAYA
+  TP --> V2RAYA
+  V2RAYA -.-> TP
   V2RAYA -->|"直连/代理出站"| NFT
   NFT -->|"masquerade oif end1"| END1
   NFT -->|"port_forward DNAT"| BR
@@ -58,9 +59,9 @@ flowchart TB
   NM -.-> BR
   LUCI -->|"读写配置"| FILES
   LUCI -->|"本地采集"| PROCS
-  LUCI -.->|"管理密码 / 配置"| ADMIN
-  ADMIN -->|"http://192.168.1.80:2017 / :2018"| SVC
-  FILES -.->|"nft -f / 服务重启"| NET
+  ADMIN -->|"v2rayA 面板 :2017"| V2RAYA
+  ADMIN -->|"状态 / 配置 :2018"| LUCI
+  FILES -.->|"nft -f / 服务重启"| NFT
 ```
 
 ## 2. 分层说明
