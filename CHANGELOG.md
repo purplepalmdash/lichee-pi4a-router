@@ -2,6 +2,17 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.3] - 2026-12-22
+
+### Added
+
+- 完成 `#0002` 网络规划：`docs/network-plan.md`（拓扑：上级路由器 → 板子 end1/WAN → end0/LAN → 交换机；LAN 固定 `10.171.172.0/24`，网关 `.1`，DHCP 池 `.100–.250`，DNS `223.5.5.5` / `180.76.76.76`；含回滚方案）。
+- 完成 `#0007` 可行性调研：`docs/wifi-ap.md`（wlan0 为 RTL8723DS，支持 AP 模式，仅 2.4GHz；方案为 hostapd + br0）。
+
+### Fixed
+
+- 更正无线网卡记录：实际为 Realtek RTL8723DS（`rtw_8723ds`, SDIO `024C:D723`），并非 AIC8800；同步更新 README、ROADMAP、hardware-survey 与里程碑描述。
+
 ## [0.1.2] - 2026-12-22
 
 ### Added

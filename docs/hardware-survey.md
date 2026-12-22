@@ -35,7 +35,8 @@ eMMC：`mmcblk0` Y2P128，116.5 GiB，HS400。
 
 - **GPU**：`/dev/dri/card0-2`、`renderD128-129`；`pvrsrvkm.service` 开机启用；dmesg 识别 `etnaviv-gpu ffecc80000.gc620: model: GC620`；预装 `glmark2-es2-x11`、`glxinfo`、`vulkaninfo`、`es2_info`。
 - **NPU（VHA）**：设备树节点 `/soc/vha@fffc800000`，`compatible = "img,ax3386-nna"`，`status = "okay"`；内核 `CONFIG_VHA=m`；默认未加载。排查与启用方式见 [npu-vha.md](npu-vha.md)。
-- **其他**：`gpiochip0`～`gpiochip8`、`ttyS0`～`ttyS5`、USB3/USB2 Hub（VIA Labs）、SEM USB 键鼠、AIC8800 无线（firmware 已装，`wlan0` DOWN）、蓝牙（`auto-hciattach.service`）。
+- **其他**：`gpiochip0`～`gpiochip8`、`ttyS0`～`ttyS5`、USB3/USB2 Hub（VIA Labs）、SEM USB 键鼠、蓝牙（`auto-hciattach.service`）。
+- **无线（复核更正）**：`wlan0` 实际为 **Realtek RTL8723DS**（SDIO `024C:D723`，驱动 `rtw_8723ds`，仅 2.4GHz，支持 AP/WPA2）；系统虽加载 `aic8800_bsp` 并有固件，但未绑定任何 netdev。详见 [wifi-ap.md](wifi-ap.md)。
 
 ## 4. 操作系统
 

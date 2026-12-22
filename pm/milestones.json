@@ -5,7 +5,7 @@
   },
   {
     "title": "M2 外网接入与远程访问",
-    "description": "WAN 接入（DHCP/PPPoE）、WireGuard 远程接入、AIC8800 无线 AP 可行性。退出标准：外网接入稳定在线，远程接入可用，无线 AP 有明确结论。"
+    "description": "WAN 接入（DHCP）、WireGuard 远程接入、板载 RTL8723DS 无线 AP 可行性。退出标准：外网接入稳定在线，远程接入可用，无线 AP 有明确结论。"
   },
   {
     "title": "M3 安全加固与可观测",

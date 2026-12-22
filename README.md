@@ -29,11 +29,11 @@
 | 存储 | eMMC Y2P128 116.5GiB：`/boot` 500M，`swap` 4G，`/` 112G（已用 3.6G） |
 | GPU | PowerVR / etnaviv GC620，`pvrsrvkm.service` 已启用，`/dev/dri` 齐全 |
 | NPU | VHA（`img,ax3386-nna`），驱动为模块 `vha`，默认未加载；手动 `modprobe vha` 后出现 `/dev/vha0`，用户态运行时未装 |
-| 网络 | `end1` UP（192.168.1.80/24，1000Mb/s 全双工，网关 192.168.1.33）；`end0` DOWN（未接线，规划为 LAN 口，硬件同 end1）；`wlan0` DOWN |
+| 网络 | `end1` UP（192.168.1.80/24，1000Mb/s 全双工，网关 192.168.1.33）；`end0` DOWN（未接线，规划为 LAN 口，硬件同 end1）；`wlan0`（RTL8723DS，2.4GHz，支持 AP）DOWN |
 | 桌面 | XFCE + lightdm，Chromium 109，Python 3.11（无 pip），OpenJDK 17 |
 | 工具链 | **未安装** gcc/g++/make/cmake/git/curl/wget/docker/podman |
 
-详细摸底见 [docs/hardware-survey.md](docs/hardware-survey.md)，网口验证见 [docs/nic-verification.md](docs/nic-verification.md)，NPU 排查见 [docs/npu-vha.md](docs/npu-vha.md)。
+详细摸底见 [docs/hardware-survey.md](docs/hardware-survey.md)，网口验证见 [docs/nic-verification.md](docs/nic-verification.md)，网络规划见 [docs/network-plan.md](docs/network-plan.md)，无线 AP 见 [docs/wifi-ap.md](docs/wifi-ap.md)，NPU 排查见 [docs/npu-vha.md](docs/npu-vha.md)。
 
 ## 里程碑
 
@@ -54,12 +54,12 @@ GitHub 上的 Issues / Projects 看板由本仓库 `issues/` 与 `pm/` 目录同
 | 编号 | 任务 | 优先级 | 里程碑 | 状态 |
 | --- | --- | --- | --- | --- |
 | [#0001](issues/0001-verify-nic-ports.md) | 验证板载网口（end0/end1）驱动与链路能力 | P1 | M1 | 已完成 |
-| [#0002](issues/0002-network-topology.md) | 确定软路由网络拓扑与地址规划 | P1 | M1 | 待开始 |
+| [#0002](issues/0002-network-topology.md) | 确定软路由网络拓扑与地址规划 | P1 | M1 | 已完成 |
 | [#0003](issues/0003-enable-forwarding-nftables.md) | 开启 IPv4 转发并配置 nftables NAT | P1 | M1 | 待开始 |
 | [#0004](issues/0004-dnsmasq-dhcp-dns.md) | 部署 dnsmasq 提供 DHCP 与 DNS | P1 | M1 | 待开始 |
 | [#0008](issues/0008-throughput-benchmark.md) | 转发吞吐与性能基线测试 | P1 | M1 | 待开始 |
 | [#0005](issues/0005-wan-access.md) | 配置 WAN 接入（DHCP/PPPoE） | P1 | M2 | 待开始 |
-| [#0007](issues/0007-wifi-ap.md) | 评估 AIC8800 无线网卡的 AP 模式 | P2 | M2 | 待开始 |
+| [#0007](issues/0007-wifi-ap.md) | 评估并设计板载无线网卡（RTL8723DS）的 AP 模式 | P2 | M2 | 进行中 |
 | [#0009](issues/0009-wireguard.md) | 配置 WireGuard 远程接入 | P2 | M2 | 待开始 |
 | [#0006](issues/0006-ssh-hardening.md) | 系统与 SSH 安全加固 | P2 | M3 | 待开始 |
 | [#0010](issues/0010-monitoring.md) | 资源与流量监控 | P3 | M3 | 待开始 |
