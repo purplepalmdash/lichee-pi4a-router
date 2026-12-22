@@ -37,4 +37,22 @@
 - 无线客户端在检查瞬间尚未重新关联（`hostapd_cli all_sta` 为空），旧租约 `10.171.172.220` 仍在；AP 已 ENABLED，客户端重连即可。
 - 下次接 `end0` 树莓派时需顺便确认 `lan-port-end0` 自动激活并加入 `br0`。
 
+## 第二次重启（TPROXY 模式，2026-12-22 14:05）
+
+切换到 TPROXY 后再次整机重启验证：
+
+- **重启**：14:05:30 发起，约 21 秒后恢复登录；boot_id `94926c8d-…9918` → `36982107-9a32-4d30-977a-0f8e128e18bd`；开机时间 14:05:26。
+- **自动恢复状态**（无手工介入）：
+  - `br0` UP `10.171.172.1/24`，`wlan0` 在桥下；`ip_forward=1`
+  - nftables：`table ip router`、`inet v2raya`、`inet v2raya_dns` 全部生成；`table ip router` 中含 TPROXY mark 放行规则（1 条）
+  - `ip rule`：`from all fwmark 0x40/0xc0 lookup 100` 自动恢复；`ip route show table 100` → `local default dev lo scope host`
+  - 进程：dnsmasq(559)、hostapd(588)、v2raya(554, `--address 0.0.0.0:2017`)、v2raya_core(607, `/etc/v2raya/config.json`)
+  - 监听：`tcp 2017`、`tcp/udp 52345`、`tcp/udp 52353`、`tcp 20170/20171/20172`
+  - hostapd：`state=ENABLED`、`freq=2437`、`ssid=LicheePi-4A`；NM：end1 connected、br0 lan-bridge、wlan0 unmanaged
+- **veth/netns 模拟 LAN 客户端实测**：
+  - DNS：`www.google.com` 957ms → 142.251.150.119；`www.baidu.com` 16ms → 183.2.172.177
+  - HTTPS：`google.com/generate_204` → **204**（1342ms）；`baidu.com` → **200**（116ms）
+  - UDP：直查 `8.8.8.8:53` → `rcode=0, answers=2`（890ms）→ UDP 代理在重启后仍生效
+- 结论：TPROXY 模式重启自恢复验证通过。
+
 > AI生成

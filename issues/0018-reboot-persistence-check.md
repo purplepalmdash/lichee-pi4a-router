@@ -32,4 +32,11 @@ milestone: M1 软路由基础平台
 - 重启后所有服务自动恢复，veth/netns 模拟客户端实测通过；无手工介入。
 - 详见 `docs/reboot-verification.md`。
 
+## 第二次重启（TPROXY 模式，2026-12-22 14:05）
+
+- 14:05:30 发起重启，约 21s 恢复；boot_id → `36982107-9a32-4d30-977a-0f8e128e18bd`。
+- 重启后自动恢复：`br0`/`ip_forward`/nftables 三表（含 TPROXY mark 放行）、`ip rule fwmark 0x40/0xc0 lookup 100`、table 100、dnsmasq/hostapd/v2raya/core、52345/52353 与 2017/20170-72 监听。
+- veth/netns 实测：DNS google 957ms、baidu 16ms；HTTPS google **204**（1342ms）、baidu **200**（116ms）；UDP `8.8.8.8:53` 正常（890ms）。
+- 结论：TPROXY 掉电后自恢复通过，无手工介入。
+
 > AI生成

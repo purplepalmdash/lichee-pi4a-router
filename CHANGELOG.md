@@ -2,6 +2,12 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.14] - 2026-12-22
+
+### Changed
+
+- 第二次整机重启验证（TPROXY 模式）：约 21s 恢复，br0/ip_forward/nftables/TPROXY mark 规则/ip rule table 100/dnsmasq/hostapd/v2rayA+core 全部自动恢复；veth/netns 实测 DNS、HTTPS、UDP 均正常。更新 `docs/reboot-verification.md` 与 `#0018`。
+
 ## [0.1.13] - 2026-12-22
 
 ### Fixed
