@@ -87,4 +87,10 @@ device (wlan0): driver supports Access Point (AP) mode
   - `dnsmasq-lan`（Dnsmasq 2.90）继续在 `br0` 上服务 DHCP/DNS
 - **待验证**：手机/笔记本连接 `LicheePi-4A`（WPA2-PSK）获取 `10.171.172.x` 并上网；补测吞吐/延迟。
 
+## 客户端实测（2026-12-22）
+
+- 关联成功（`hostapd_cli all_sta` → AUTH/ASSOC/AUTHORIZED/WMM/HT），租约 `10.171.172.220`，网关 `10.171.172.1`。
+- 国内站点访问正常 → WiFi + 桥接 + NAT 链路 OK。
+- 海外站点不可达：透明代理未启用（且当时 `v2raya_core` 未运行、无 TUN/ip rule 规则），属 `#0016` 范畴。
+
 > AI生成

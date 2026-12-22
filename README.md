@@ -60,7 +60,7 @@ GitHub 上的 Issues / Projects 看板由本仓库 `issues/` 与 `pm/` 目录同
 | [#0004](issues/0004-dnsmasq-dhcp-dns.md) | 部署 dnsmasq 提供 DHCP 与 DNS | P1 | M1 | 已完成 |
 | [#0008](issues/0008-throughput-benchmark.md) | 转发吞吐与性能基线测试 | P1 | M1 | 待开始 |
 | [#0005](issues/0005-wan-access.md) | 配置 WAN 接入（DHCP/PPPoE） | P1 | M2 | 待开始 |
-| [#0007](issues/0007-wifi-ap.md) | 评估并设计板载无线网卡（RTL8723DS）的 AP 模式 | P2 | M2 | 进行中（AP 已开启，待客户端验证） |
+| [#0007](issues/0007-wifi-ap.md) | 评估并设计板载无线网卡（RTL8723DS）的 AP 模式 | P2 | M2 | 基本完成（客户端可上网，吞吐待测） |
 | [#0009](issues/0009-wireguard.md) | 配置 WireGuard 远程接入 | P2 | M2 | 待开始 |
 | [#0006](issues/0006-ssh-hardening.md) | 系统与 SSH 安全加固 | P2 | M3 | 待开始 |
 | [#0010](issues/0010-monitoring.md) | 资源与流量监控 | P3 | M3 | 待开始 |
