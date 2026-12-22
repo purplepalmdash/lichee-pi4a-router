@@ -33,7 +33,7 @@
 | 桌面 | XFCE + lightdm，Chromium 109，Python 3.11（无 pip），OpenJDK 17 |
 | 工具链 | **未安装** gcc/g++/make/cmake/git/curl/wget/docker/podman |
 
-详细摸底见 [docs/hardware-survey.md](docs/hardware-survey.md)，网口验证见 [docs/nic-verification.md](docs/nic-verification.md)，网络规划见 [docs/network-plan.md](docs/network-plan.md)，无线 AP 见 [docs/wifi-ap.md](docs/wifi-ap.md)，NPU 排查见 [docs/npu-vha.md](docs/npu-vha.md)。
+详细摸底见 [docs/hardware-survey.md](docs/hardware-survey.md)，网口验证见 [docs/nic-verification.md](docs/nic-verification.md)，网络规划见 [docs/network-plan.md](docs/network-plan.md)，透明代理评估见 [docs/transparent-proxy.md](docs/transparent-proxy.md)，无线 AP 见 [docs/wifi-ap.md](docs/wifi-ap.md)，NPU 排查见 [docs/npu-vha.md](docs/npu-vha.md)。
 
 ## 里程碑
 
@@ -44,6 +44,7 @@
 | M2 外网接入与远程访问 | WAN 接入（DHCP/PPPoE）、WireGuard、无线 AP 评估 | 待开始 |
 | M3 安全加固与可观测 | SSH/防火墙加固、监控、配置备份 | 待开始 |
 | M4 文档归档与发布 | GitHub 仓库发布、看板、CI 与文档归档 | 待开始 |
+| M5 透明代理与智能分流（Passwall 类） | 节点订阅与自动更新、规则分流、LAN 透明代理与 DNS 防污染 | 评估完成，待确认 |
 
 完整拆解、范围与风险见 [ROADMAP.md](ROADMAP.md)。
 
@@ -65,6 +66,10 @@ GitHub 上的 Issues / Projects 看板由本仓库 `issues/` 与 `pm/` 目录同
 | [#0010](issues/0010-monitoring.md) | 资源与流量监控 | P3 | M3 | 待开始 |
 | [#0011](issues/0011-backup-config.md) | 配置备份与恢复脚本 | P2 | M3 | 待开始 |
 | [#0013](issues/0013-github-publish.md) | 发布项目到 GitHub（仓库、看板、CI） | P1 | M4 | 待开始 |
+| [#0014](issues/0014-transparent-proxy-research.md) | 评估 Passwall 类透明代理方案（订阅 + 透明代理 + 分流） | P2 | M5 | 方案已评估，待确认 |
+| [#0015](issues/0015-deploy-v2raya.md) | 部署 v2rayA 与订阅管理 | P2 | M5 | 待开始 |
+| [#0016](issues/0016-transparent-proxy-dns.md) | 配置透明代理与 DNS 分流（TUN/TPROXY） | P2 | M5 | 待开始 |
+| [#0017](issues/0017-proxy-benchmark.md) | 透明代理性能与稳定性基线 | P3 | M5 | 待开始 |
 | [#0012](issues/0012-npu-evaluation.md) | 评估 VHA NPU 在软路由上的可用性 | P3 | 待定 | 待开始 |
 
 ## 目录结构

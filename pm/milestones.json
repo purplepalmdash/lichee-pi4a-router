@@ -14,5 +14,9 @@
   {
     "title": "M4 文档归档与发布",
     "description": "GitHub 仓库发布、Projects 看板、CI 校验与文档归档。退出标准：远程仓库可访问、看板同步完成、CI 通过、README 可独立交接。"
+  },
+  {
+    "title": "M5 透明代理与智能分流（Passwall 类）",
+    "description": "实现 Passwall 类体验：节点订阅与自动更新、规则分流、LAN 透明代理与 DNS 防污染。退出标准：LAN 客户端免配置透明代理生效，订阅可自动更新，DNS 无泄漏，有吞吐与稳定性数据。"
   }
 ]

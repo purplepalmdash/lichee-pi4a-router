@@ -2,6 +2,14 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.4] - 2026-12-22
+
+### Added
+
+- 新需求：Passwall 类透明代理（节点订阅、规则分流、LAN 透明代理）。
+- 新增里程碑 M5「透明代理与智能分流（Passwall 类）」及任务草案 `#0014`–`#0017`。
+- 新增 `docs/transparent-proxy.md`：方案对比（v2rayA 推荐 / sing-box、mihomo 备选）、本机内核与依赖条件核对、风险与设计点。
+
 ## [0.1.3] - 2026-12-22
 
 ### Added
