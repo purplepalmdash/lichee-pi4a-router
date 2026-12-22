@@ -58,19 +58,19 @@ GitHub 上的 Issues / Projects 看板由本仓库 `issues/` 与 `pm/` 目录同
 | [#0002](issues/0002-network-topology.md) | 确定软路由网络拓扑与地址规划 | P1 | M1 | 已完成 |
 | [#0003](issues/0003-enable-forwarding-nftables.md) | 开启 IPv4 转发并配置 nftables NAT | P1 | M1 | 已完成 |
 | [#0004](issues/0004-dnsmasq-dhcp-dns.md) | 部署 dnsmasq 提供 DHCP 与 DNS | P1 | M1 | 已完成 |
-| [#0008](issues/0008-throughput-benchmark.md) | 转发吞吐与性能基线测试 | P1 | M1 | 待开始 |
+| [#0008](issues/0008-throughput-benchmark.md) | 转发吞吐与性能基线测试 | P1 | M1 | 已完成 |
 | [#0005](issues/0005-wan-access.md) | 配置 WAN 接入（DHCP/PPPoE） | P1 | M2 | 已完成 |
 | [#0007](issues/0007-wifi-ap.md) | 评估并设计板载无线网卡（RTL8723DS）的 AP 模式 | P2 | M2 | 已完成 |
 | [#0009](issues/0009-wireguard.md) | 配置 WireGuard 远程接入 | P2 | M2 | 待开始 |
-| [#0006](issues/0006-ssh-hardening.md) | 系统与 SSH 安全加固 | P2 | M3 | 待开始 |
+| [#0006](issues/0006-ssh-hardening.md) | 服务精简与防火墙规则核对（SSH 等由用户自管） | P2 | M3 | 已完成 |
 | [#0010](issues/0010-monitoring.md) | 资源与流量监控 | P3 | M3 | 待开始 |
-| [#0011](issues/0011-backup-config.md) | 配置备份与恢复脚本 | P2 | M3 | 待开始 |
+| [#0011](issues/0011-backup-config.md) | 配置备份与恢复脚本 | P2 | M3 | 已完成 |
 | [#0013](issues/0013-github-publish.md) | 发布项目到 GitHub（仓库、看板、CI） | P1 | M4 | 待开始 |
 | [#0014](issues/0014-transparent-proxy-research.md) | 评估 Passwall 类透明代理方案（订阅 + 透明代理 + 分流） | P2 | M5 | 已完成（采用 v2rayA） |
 | [#0015](issues/0015-deploy-v2raya.md) | 部署 v2rayA 与订阅管理 | P2 | M5 | 已完成 |
 | [#0016](issues/0016-transparent-proxy-dns.md) | 配置透明代理与 DNS 分流（TUN/TPROXY） | P2 | M5 | 已完成（海外已通） |
 | [#0018](issues/0018-reboot-persistence-check.md) | 整机重启后服务自恢复验证 | P2 | M1 | 已完成 |
-| [#0017](issues/0017-proxy-benchmark.md) | 透明代理性能与稳定性基线 | P3 | M5 | 待开始 |
+| [#0017](issues/0017-proxy-benchmark.md) | 透明代理性能与稳定性基线 | P3 | M5 | 进行中（吞吐已完成，长稳待补） |
 | [#0012](issues/0012-npu-evaluation.md) | 评估 VHA NPU 在软路由上的可用性 | P3 | 待定 | 待开始 |
 
 ## 目录结构

@@ -32,7 +32,7 @@
 - [x] `#0002` 确定软路由网络拓扑与地址规划 → [docs/network-plan.md](docs/network-plan.md)
 - [x] `#0003` 开启 IPv4 转发并配置 nftables NAT（veth 模拟客户端验证通过，真实 end0 待复测）
 - [x] `#0004` 部署 dnsmasq 提供 DHCP 与 DNS（veth 模拟客户端验证通过，真实 end0 待复测）
-- [ ] `#0008` 转发吞吐与性能基线测试
+- [x] `#0008` 转发吞吐与性能基线测试 → [docs/benchmark.md](docs/benchmark.md)
 
 **退出标准**：LAN 侧设备经板子可稳定访问外网；重启后配置自动恢复；有吞吐数据支撑。
 
@@ -46,9 +46,9 @@
 
 ### M3 安全加固与可观测 — 待开始
 
-- [ ] `#0006` 系统与 SSH 安全加固
+- [x] `#0006` 服务精简与防火墙规则核对（安全加固部分由用户自行处理） → [docs/service-trim-and-firewall-audit.md](docs/service-trim-and-firewall-audit.md)
 - [ ] `#0010` 资源与流量监控
-- [ ] `#0011` 配置备份与恢复脚本
+- [x] `#0011` 配置备份与恢复脚本 → [docs/backup-restore.md](docs/backup-restore.md)
 
 **退出标准**：默认拒绝的防火墙策略生效；SSH 仅管理口可达；监控能看资源与接口流量；备份可恢复。
 
@@ -66,7 +66,7 @@
 - [x] `#0015` 部署 v2rayA 与订阅管理（面板 0.0.0.0:2017 仅家庭局域网放行；订阅/代理组就绪；重启自恢复）
 - [x] `#0016` 配置透明代理与 DNS 分流（redirect + 大陆白名单，DNS 默认上游 tcp://8.8.8.8 via proxy；实机确认海外可访问）
 - [x] `#0018` 整机重启后服务自恢复验证 → 通过（[docs/reboot-verification.md](docs/reboot-verification.md)）
-- [ ] `#0017` 透明代理性能与稳定性基线
+- [ ] `#0017` 透明代理性能与稳定性基线 → 吞吐基线已完成（[docs/benchmark.md](docs/benchmark.md)），1h 长稳待补
 
 **退出标准**：LAN 客户端零配置透明代理生效；订阅可自动更新；DNS 无泄漏；有吞吐与稳定性数据；停用服务即恢复直连。
 

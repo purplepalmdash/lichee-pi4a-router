@@ -2,6 +2,14 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.17] - 2026-12-22
+
+### Added
+
+- 服务精简与防火墙规则核对（`#0006`，安全加固部分由用户自管）：停用桌面/蓝牙/upower 等服务并将默认目标切到 multi-user；防火墙收紧 DHCP 回包接口、移除遗留 52345 放行；新增 `docs/service-trim-and-firewall-audit.md`。
+- 吞吐基线（`#0008`/`#0017`）：新增 `docs/benchmark.md`；有线 L2 ~940 Mbps，NAT 单流 ~540–555 Mbps，TPROXY 海外代理 ~36–37 Mbps（约 1 核 CPU），温度 49–52°C；WiFi 与 1h 长稳待补。
+- 配置备份与恢复（`#0011`）：新增 `scripts/backup-config.sh`、`scripts/restore-config.sh`、`docs/backup-restore.md`；完成一次临时根恢复比对（24/24 一致）与一次模拟配置丢失的真实恢复演练。
+
 ## [0.1.16] - 2026-12-22
 
 ### Changed
