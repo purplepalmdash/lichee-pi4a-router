@@ -45,6 +45,7 @@ sudo ln -sf /lib/systemd/system/lightdm.service /etc/systemd/system/display-mana
 | input | `iifname "end1" udp sport 67 udp dport 68 accept` | 板子作为 DHCP 客户端向上游续租（仅 end1） |
 | input | `iifname "end1" tcp dport 22 accept` / `iifname "br0" tcp dport 22 accept` | SSH 管理（上游与 LAN 两侧；用户自行收紧） |
 | input | `iifname "end1" tcp dport 2017 accept` / `iifname "br0" tcp dport 2017 accept` | v2rayA 面板（用户决定不做 LAN-only，家庭局域网内放行） |
+| input | `iifname "end1" tcp dport 2018 accept` / `iifname "br0" tcp dport 2018 accept` | 状态面板（只读，`#0019`；家庭局域网内放行） |
 | input | `iifname "br0" udp dport 67 accept` | LAN 客户端 DHCP |
 | input | `iifname "br0" tcp/udp dport 53 accept` | LAN 客户端直连板子 dnsmasq（实际 DNS 53 多被 v2rayA redirect 到 52353） |
 | input | `iifname "br0" tcp dport 52353 accept`、`udp dport 52353 accept` | v2rayA DNS（TPROXY 模式下 DNS 仍被 redirect 到 52353） |
@@ -63,6 +64,7 @@ sudo ln -sf /lib/systemd/system/lightdm.service /etc/systemd/system/display-mana
 
 - `sshd`：`*:22`（仅 end1/br0 可达）
 - `v2raya` 面板：`*:2017`（仅 end1/br0 可达）
+- `luci-lite` 状态面板：`*:2018`（仅 end1/br0 可达，只读）
 - `dnsmasq`：`10.171.172.1:53`、`127.0.0.1:53`、`0.0.0.0%br0:67`
 - `v2raya_core`：`*:52345/52353/20170/20171/20172` 与 `127.2.0.17:53`、`127.0.0.1:35729`
   - 外部仅能通过：LAN 侧 52353（DNS redirect）、LAN 侧 mark 0x40（TPROXY 流量）；`20170-20172` 从外部被 input 默认 drop；`52345` 无直接放行（仅靠 mark）。

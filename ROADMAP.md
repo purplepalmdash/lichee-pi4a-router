@@ -44,11 +44,12 @@
 
 **退出标准**：外网侧接入方式可持续在线；远程接入可用；无线 AP 有明确结论（可用/不可用及原因）。
 
-### M3 安全加固与可观测 — 待开始
+### M3 安全加固与可观测 — 已完成（SSH 等安全加固由用户自管）
 
 - [x] `#0006` 服务精简与防火墙规则核对（安全加固部分由用户自行处理） → [docs/service-trim-and-firewall-audit.md](docs/service-trim-and-firewall-audit.md)
-- [ ] `#0010` 资源与流量监控
+- [x] `#0010` 资源与流量监控 → 2018 状态面板（[docs/dashboard.md](docs/dashboard.md)）
 - [x] `#0011` 配置备份与恢复脚本 → [docs/backup-restore.md](docs/backup-restore.md)
+- [x] `#0019` 部署 2018 端口 LuCI 风格状态面板 → [docs/dashboard.md](docs/dashboard.md)
 
 **退出标准**：默认拒绝的防火墙策略生效；SSH 仅管理口可达；监控能看资源与接口流量；备份可恢复。
 

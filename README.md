@@ -42,7 +42,7 @@
 | M0 硬件与基线摸底 | 摸清硬件、系统、网络与外设，形成基线文档 | 已完成 |
 | M1 软路由基础平台 | 双网口规划、内核转发与 nftables NAT、dnsmasq（DHCP/DNS）、吞吐基线 | 进行中 |
 | M2 外网接入与远程访问 | WAN 接入（DHCP/PPPoE）、WireGuard、无线 AP 评估 | 待开始 |
-| M3 安全加固与可观测 | SSH/防火墙加固、监控、配置备份 | 待开始 |
+| M3 安全加固与可观测 | 服务精简、监控（2018 状态面板）、配置备份 | 已完成（SSH 等由用户自管） |
 | M4 文档归档与发布 | GitHub 仓库发布、看板、CI 与文档归档 | 待开始 |
 | M5 透明代理与智能分流（Passwall 类） | 节点订阅与自动更新、规则分流、LAN 透明代理与 DNS 防污染 | 评估完成，待确认 |
 
@@ -63,8 +63,9 @@ GitHub 上的 Issues / Projects 看板由本仓库 `issues/` 与 `pm/` 目录同
 | [#0007](issues/0007-wifi-ap.md) | 评估并设计板载无线网卡（RTL8723DS）的 AP 模式 | P2 | M2 | 已完成 |
 | [#0009](issues/0009-wireguard.md) | 配置 WireGuard 远程接入 | P2 | M2 | 待开始 |
 | [#0006](issues/0006-ssh-hardening.md) | 服务精简与防火墙规则核对（SSH 等由用户自管） | P2 | M3 | 已完成 |
-| [#0010](issues/0010-monitoring.md) | 资源与流量监控 | P3 | M3 | 待开始 |
+| [#0010](issues/0010-monitoring.md) | 资源与流量监控 | P3 | M3 | 已完成（2018 状态面板） |
 | [#0011](issues/0011-backup-config.md) | 配置备份与恢复脚本 | P2 | M3 | 已完成 |
+| [#0019](issues/0019-status-dashboard.md) | 部署 2018 端口 LuCI 风格状态面板 | P2 | M3 | 已完成 |
 | [#0013](issues/0013-github-publish.md) | 发布项目到 GitHub（仓库、看板、CI） | P1 | M4 | 待开始 |
 | [#0014](issues/0014-transparent-proxy-research.md) | 评估 Passwall 类透明代理方案（订阅 + 透明代理 + 分流） | P2 | M5 | 已完成（采用 v2rayA） |
 | [#0015](issues/0015-deploy-v2raya.md) | 部署 v2rayA 与订阅管理 | P2 | M5 | 已完成 |

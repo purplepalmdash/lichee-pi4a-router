@@ -1,0 +1,15 @@
+[Unit]
+Description=Lichee Pi 4A LuCI-like status dashboard (port 2018)
+Documentation=file:///home/dash/Code/tele/memory/lichee-pi4a-router/docs/dashboard.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -u /usr/local/lib/luci-lite/server.py --port 2018
+Restart=on-failure
+RestartSec=2
+User=root
+
+[Install]
+WantedBy=multi-user.target

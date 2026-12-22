@@ -2,6 +2,13 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.18] - 2026-12-22
+
+### Added
+
+- 新增 2018 端口只读状态面板（`#0019` / 补充 `#0010`）：`dashboard/luci-lite/{server.py,index.html}` + `configs/systemd/luci-lite.service`；LuCI 风格展示系统/CPU/温度/风扇 PWM、内存/存储、网络实时速率、v2rayA 代理与直连速率、DHCP 客户端在线状态、无线终端；nftables 放行 `end1/br0 → tcp 2018`。
+- 新增 `docs/dashboard.md`；`#0019` 已部署并启用开机自启；`#0010` 标记完成。
+
 ## [0.1.17] - 2026-12-22
 
 ### Added

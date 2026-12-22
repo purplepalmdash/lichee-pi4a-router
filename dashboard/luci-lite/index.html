@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lichee Pi 4A 状态</title>
+<style>
+  :root {
+    --topbar: #1c2b3b;
+    --topbar-2: #253a4e;
+    --accent: #2f6fd6;
+    --accent-soft: #e8f0fb;
+    --text: #24323f;
+    --muted: #6b7a88;
+    --line: #dde3ea;
+    --bg: #f3f5f8;
+    --card: #ffffff;
+    --green: #1e7e34;
+    --red: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px; line-height: 1.5;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 18px;
+    padding: 0 22px; height: 52px; color: #fff;
+    background: linear-gradient(90deg, #182635 0%, #22364a 100%);
+    box-shadow: 0 2px 6px rgba(0,0,0,.18);
+  }
+  .brand { font-size: 20px; font-weight: 700; letter-spacing: .3px; white-space: nowrap; }
+  .brand .sub { font-size: 12px; font-weight: 400; opacity: .7; margin-left: 8px; }
+  .topbar nav { display: flex; gap: 2px; flex: 1; overflow-x: auto; }
+  .topbar nav a {
+    color: #d8e2ec; text-decoration: none; font-size: 13px;
+    padding: 6px 11px; border-radius: 3px; white-space: nowrap;
+  }
+  .topbar nav a:hover { background: rgba(255,255,255,.12); color: #fff; }
+  .topbar .live { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #c8d6e4; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 3px rgba(61,220,132,.18); }
+  .dot.err { background: #ff6b6b; box-shadow: 0 0 0 3px rgba(255,107,107,.18); }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px 22px 60px; }
+  h1 { font-size: 26px; margin: 6px 0 18px; font-weight: 600; color: #1d2c3b; }
+  section { margin-bottom: 26px; scroll-margin-top: 64px; }
+  h2 { font-size: 20px; font-weight: 600; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #c9d2dc; color: #1d2c3b; }
+  h3 { font-size: 16px; font-weight: 600; margin: 18px 0 8px; color: #2a3a4a; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 3px; padding: 10px 14px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+  .table-wrap { overflow-x: auto; }
+  table.luci { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.luci th, table.luci td { padding: 8px 12px; border-bottom: 1px solid #e7ebf0; text-align: left; vertical-align: middle; }
+  table.luci th {
+    background: #eff3f8; color: #34495e; font-weight: 600; font-size: 12.5px; white-space: nowrap;
+  }
+  table.luci tbody tr:last-child td { border-bottom: 0; }
+  table.luci tbody tr:hover { background: #f8fafc; }
+  table.kv th { width: 190px; background: transparent; color: #475b6d; font-weight: 600; font-size: 13.5px; border-bottom: 1px solid #edf0f3; }
+  table.kv td { border-bottom: 1px solid #edf0f3; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } .topbar { gap: 8px; padding: 0 12px; } .brand .sub { display: none; } }
+  .bar { height: 11px; background: #e7ecf3; border-radius: 2px; overflow: hidden; margin-top: 5px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 2px; transition: width .4s ease; }
+  .bar.warn > i { background: #d98b1e; }
+  .bar.bad > i { background: #c0392b; }
+  .meter { margin: 0 0 14px; }
+  .meter:last-child { margin-bottom: 4px; }
+  .meter-head { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+  .meter-label { color: #34495e; }
+  .meter-val { color: #1f3b56; font-variant-numeric: tabular-nums; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 14px; }
+  @media (max-width: 900px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .kpi-row { grid-template-columns: 1fr; } }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 3px; padding: 10px 12px; min-width: 0; }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-val { font-size: 21px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .down { color: #1565c0; } .up { color: #c0392b; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 9px; font-size: 12px; line-height: 1.5; background: var(--accent-soft); color: #1f4f9a; white-space: nowrap; }
+  .tag.ok { background: #e6f4ea; color: #17692f; }
+  .tag.off { background: #eceff1; color: #607d8b; }
+  .tag.warn { background: #fff4de; color: #9a6100; }
+  .tag.err { background: #fdecea; color: #b3261e; }
+  .radio-card { border: 1px solid #ccd5de; border-radius: 3px; overflow: hidden; margin-bottom: 12px; background: #fff; }
+  .radio-head { background: #8aa0b5; color: #fff; padding: 5px 12px; font-weight: 600; font-size: 13px; }
+  .radio-body { padding: 10px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
+  @media (max-width: 640px) { .radio-body { grid-template-columns: 1fr; } }
+  .radio-body .row { font-size: 13px; }
+  .radio-body .row b { color: #475b6d; font-weight: 600; }
+  .errbox { background: #fdecea; border: 1px solid #f5c2bd; color: #8e1c14; padding: 8px 12px; border-radius: 3px; margin-bottom: 14px; font-size: 13px; }
+  .footer { margin-top: 34px; color: var(--muted); font-size: 12px; text-align: center; }
+  .link { color: var(--accent); text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+  .empty { color: var(--muted); text-align: center !important; font-style: italic; padding: 18px !important; }
+  .small-num { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Lichee Pi 4A <span class="sub">软路由状态</span></div>
+  <nav>
+    <a href="#system">系统</a>
+    <a href="#memory-sec">内存 / 存储</a>
+    <a href="#network">网络</a>
+    <a href="#v2raya">v2rayA</a>
+    <a href="#clients">客户端</a>
+    <a href="#wireless">无线</a>
+  </nav>
+  <div class="live"><span class="dot" id="live-dot"></span><span id="updated">加载中…</span></div>
+</header>
+<main>
+  <h1>状态</h1>
+  <div id="error" class="errbox" hidden></div>
+
+  <section id="system">
+    <h2>系统</h2>
+    <div class="panel">
+      <table class="luci kv">
+        <tbody>
+          <tr><th>主机名</th><td id="s-hostname">-</td></tr>
+          <tr><th>型号</th><td id="s-model">-</td></tr>
+          <tr><th>架构</th><td id="s-arch">-</td></tr>
+          <tr><th>系统版本</th><td id="s-os">-</td></tr>
+          <tr><th>内核版本</th><td id="s-kernel">-</td></tr>
+          <tr><th>本地时间</th><td id="s-time">-</td></tr>
+          <tr><th>运行时间</th><td id="s-uptime">-</td></tr>
+          <tr><th>负载平均（1/5/15 分钟）</th><td id="s-load" class="small-num">-</td></tr>
+          <tr><th>CPU 使用率</th><td>
+            <span id="s-cpu-text" class="small-num">-</span>
+            <div class="bar"><i id="s-cpu-bar" style="width:0%"></i></div>
+            <div class="muted" id="s-cpu-cores"></div>
+          </td></tr>
+          <tr><th>温度</th><td id="s-temp" class="small-num">-</td></tr>
+          <tr><th>风扇</th><td id="s-fan" class="small-num">-</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid2" id="memory-sec">
+    <section>
+      <h2>内存</h2>
+      <div class="panel" style="padding:12px 16px;"><div id="memory-bars"><div class="muted">加载中…</div></div></div>
+    </section>
+    <section>
+      <h2>存储</h2>
+      <div class="panel" style="padding:12px 16px;"><div id="storage-bars"><div class="muted">加载中…</div></div></div>
+    </section>
+  </div>
+
+  <section id="network">
+    <h2>网络</h2>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">WAN (end1) 下行</div><div class="kpi-val down" id="wan-down">-</div><div class="kpi-sub up" id="wan-up">-</div></div>
+      <div class="kpi"><div class="kpi-label">LAN (br0) 下行</div><div class="kpi-val down" id="lan-down">-</div><div class="kpi-sub up" id="lan-up">-</div></div>
+      <div class="kpi"><div class="kpi-label">活动连接（conntrack）</div><div class="kpi-val" id="conn-total">-</div><div class="kpi-sub">仅统计 10.171.172.0/24 发起</div></div>
+      <div class="kpi"><div class="kpi-label">默认网关</div><div class="kpi-val" id="gateway" style="font-size:17px">-</div><div class="kpi-sub">WAN 侧 DHCP</div></div>
+    </div>
+    <div class="panel table-wrap">
+      <table class="luci">
+        <thead><tr><th>接口</th><th>角色</th><th>状态</th><th>IPv4</th><th>链路速率</th><th>实时下行</th><th>实时上行</th><th>累计下行 / 上行</th></tr></thead>
+        <tbody id="iface-body"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="v2raya">
+    <h2>v2rayA 透明代理（端口 2017）</h2>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">代理下行（当前速度）</div><div class="kpi-val down" id="v2-proxy-rx">-</div><div class="kpi-sub" id="v2-proxy-rx-bps">-</div></div>
+      <div class="kpi"><div class="kpi-label">代理上行（当前速度）</div><div class="kpi-val up" id="v2-proxy-tx">-</div><div class="kpi-sub" id="v2-proxy-tx-bps">-</div></div>
+      <div class="kpi"><div class="kpi-label">直连下行 / 上行</div><div class="kpi-val" style="font-size:17px" id="v2-direct-live">-</div><div class="kpi-sub" id="v2-direct-bps">-</div></div>
+      <div class="kpi"><div class="kpi-label">v2rayA core</div><div class="kpi-val" id="v2-core-state">-</div><div class="kpi-sub" id="v2-core-sub">-</div></div>
+    </div>
+    <div class="panel">
+      <table class="luci kv">
+        <tbody>
+          <tr><th>面板</th><td id="v2-panel">-</td></tr>
+          <tr><th>代理累计流量</th><td id="v2-proxy-total" class="small-num">-</td></tr>
+          <tr><th>直连累计流量</th><td id="v2-direct-total" class="small-num">-</td></tr>
+          <tr><th>说明</th><td class="muted">统计来自 v2rayA core StatsService（127.0.0.1:35729），仅聚合为“代理 / 直连”两组，不显示节点名称；实时速度按 2 秒增量计算。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="clients">
+    <h2>活跃客户端 / DHCP 租约</h2>
+    <div class="panel table-wrap">
+      <table class="luci">
+        <thead><tr><th>主机名</th><th>IPv4 地址</th><th>MAC 地址</th><th>连接方式</th><th>信号</th><th>租约剩余</th><th>连接数</th><th>状态</th></tr></thead>
+        <tbody id="client-body"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="wireless">
+    <h2>无线</h2>
+    <div id="radio-card" class="radio-card">
+      <div class="radio-head">radio0 · 2.4GHz</div>
+      <div class="radio-body"><div class="row muted">加载中…</div></div>
+    </div>
+    <h3>关联终端（Associated Stations）</h3>
+    <div class="panel table-wrap">
+      <table class="luci">
+        <thead><tr><th>网络</th><th>MAC 地址</th><th>主机</th><th>信号 / 噪声</th><th>RX / TX 速率</th><th>连接时长</th><th>RX / TX 流量</th></tr></thead>
+        <tbody id="sta-body"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="footer">只读状态面板 · 端口 2018 · 每 2 秒刷新 · 数据全部在本机采集，无外部资源</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function fmtBytes(n) {
+  if (n === null || n === undefined || isNaN(n)) return '-';
+  n = Number(n);
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let i = 0;
+  while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+  return (i === 0 ? n.toFixed(0) : n.toFixed(1)) + ' ' + units[i];
+}
+function fmtSpeed(bps) {
+  if (bps === null || bps === undefined || isNaN(bps)) return '-';
+  bps = Number(bps);
+  if (bps < 1024) return bps.toFixed(0) + ' B/s';
+  return fmtBytes(bps) + '/s';
+}
+function mbpsText(bps) {
+  if (bps === null || bps === undefined || isNaN(bps)) return '-';
+  return (Number(bps) * 8 / 1e6).toFixed(1) + ' Mbps';
+}
+function fmtDur(s) {
+  s = Math.floor(Number(s || 0));
+  if (s <= 0) return '0s';
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  if (d > 0) return d + 'd ' + h + 'h ' + m + 'm ' + sec + 's';
+  if (h > 0) return h + 'h ' + m + 'm ' + sec + 's';
+  if (m > 0) return m + 'm ' + sec + 's';
+  return sec + 's';
+}
+function fmtLease(s) {
+  s = Math.floor(Number(s || 0));
+  if (s <= 0) return '已过期';
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  if (h > 0) return h + 'h ' + m + 'm';
+  return m + 'm ' + (s % 60) + 's';
+}
+function meter(label, used, total, warn) {
+  const pct = total > 0 ? Math.min(100, Math.max(0, used * 100 / total)) : 0;
+  let cls = '';
+  if (warn) cls = pct >= 90 ? ' bad' : (pct >= 70 ? ' warn' : '');
+  return '<div class="meter"><div class="meter-head"><span class="meter-label">' + esc(label) + '</span>' +
+    '<span class="meter-val">' + fmtBytes(used) + ' / ' + fmtBytes(total) + '（' + pct.toFixed(1) + '%）</span></div>' +
+    '<div class="bar' + cls + '"><i style="width:' + pct.toFixed(1) + '%"></i></div></div>';
+}
+function setText(id, v) { const e = $(id); if (e) e.textContent = (v === undefined || v === null || v === '') ? '-' : v; }
+function badge(text, cls) { return '<span class="tag ' + (cls || '') + '">' + esc(text) + '</span>'; }
+function ifaceBy(arr, name) { return (arr || []).find(x => x.name === name); }
+
+function render(d) {
+  const s = d.system || {};
+  setText('s-hostname', s.hostname);
+  setText('s-model', s.model);
+  setText('s-arch', s.arch);
+  setText('s-os', s.os);
+  setText('s-kernel', s.kernel);
+  setText('s-time', d.time);
+  setText('s-uptime', fmtDur(s.uptime));
+  setText('s-load', (s.load || []).map(x => Number(x).toFixed(2)).join(' / '));
+  setText('s-cpu-text', Number(s.cpu_percent || 0).toFixed(1) + '%（' + (s.cpu_count || 4) + ' 核）');
+  $('s-cpu-bar').style.width = Math.min(100, Number(s.cpu_percent || 0)) + '%';
+  $('s-cpu-bar').parentElement.className = 'bar' + (s.cpu_percent >= 85 ? ' bad' : (s.cpu_percent >= 65 ? ' warn' : ''));
+  setText('s-cpu-cores', '核心: ' + (s.cpu_cores || []).map((v, i) => 'cpu' + i + ' ' + Number(v).toFixed(0) + '%').join(' · '));
+  const t = s.temps || {};
+  setText('s-temp', Object.keys(t).map(k => k + ' ' + Number(t[k]).toFixed(1) + '°C').join(' / '));
+  const fan = s.fan || {};
+  let fanText = '-';
+  if (fan.percent !== null && fan.percent !== undefined) {
+    fanText = 'PWM ' + fan.percent + '%（' + fan.pwm + '/' + fan.pwm_max + '，档位 ' + (fan.state ?? '-') + '/' + (fan.max_state ?? '-') + '）';
+    if (fan.rpm) fanText += ' · ' + fan.rpm + ' RPM';
+    else fanText += ' · 无转速传感器';
+  }
+  setText('s-fan', fanText);
+
+  const m = d.memory || {};
+  $('memory-bars').innerHTML =
+    meter('已用（total - available）', m.used, m.total, true) +
+    meter('可用（available）', m.available, m.total, false) +
+    meter('缓存（cached + buffers + sreclaimable）', m.cached, m.total, false) +
+    meter('Swap', m.swap_used, m.swap_total, true);
+
+  const st = d.storage || {};
+  const stor = [];
+  if (st.root) stor.push(meter('根分区 /（' + st.root.path + '）', st.root.used, st.root.total, true));
+  if (st.boot) stor.push(meter('引导分区 /boot', st.boot.used, st.boot.total, true));
+  $('storage-bars').innerHTML = stor.join('') || '<div class="muted">无数据</div>';
+
+  const ifaces = (d.network || {}).ifaces || [];
+  const wan = ifaceBy(ifaces, 'end1') || {}, lan = ifaceBy(ifaces, 'br0') || {};
+  setText('wan-down', fmtSpeed(wan.rx_bps)); setText('wan-up', '↑ ' + fmtSpeed(wan.tx_bps));
+  setText('lan-down', fmtSpeed(lan.rx_bps)); setText('lan-up', '↑ ' + fmtSpeed(lan.tx_bps));
+  setText('conn-total', (d.network || {}).conntrack_total ?? '-');
+  setText('gateway', (d.network || {}).gateway || '-');
+
+  $('iface-body').innerHTML = ifaces.map(x => {
+    const stateOk = x.operstate === 'up';
+    const link = x.speed ? x.speed + ' Mb/s' : '-';
+    return '<tr>' +
+      '<td class="mono">' + esc(x.name) + '</td>' +
+      '<td>' + esc(x.role) + '</td>' +
+      '<td>' + badge(x.operstate, stateOk ? 'ok' : 'off') + '</td>' +
+      '<td class="mono">' + esc(x.ipv4 || '-') + '</td>' +
+      '<td>' + esc(link) + '</td>' +
+      '<td class="down small-num">' + fmtSpeed(x.rx_bps) + '</td>' +
+      '<td class="up small-num">' + fmtSpeed(x.tx_bps) + '</td>' +
+      '<td class="muted small-num">' + fmtBytes(x.rx_bytes) + ' / ' + fmtBytes(x.tx_bytes) + '</td>' +
+      '</tr>';
+  }).join('');
+
+  const v = d.v2raya || {};
+  const vp = v.proxy || {}, vd = v.direct || {};
+  setText('v2-proxy-rx', fmtSpeed(vp.rx_bps)); setText('v2-proxy-rx-bps', mbpsText(vp.rx_bps));
+  setText('v2-proxy-tx', fmtSpeed(vp.tx_bps)); setText('v2-proxy-tx-bps', mbpsText(vp.tx_bps));
+  setText('v2-direct-live', fmtSpeed(vd.rx_bps) + ' ↓ / ' + fmtSpeed(vd.tx_bps) + ' ↑');
+  setText('v2-direct-bps', mbpsText(vd.rx_bps) + ' ↓ / ' + mbpsText(vd.tx_bps) + ' ↑');
+  const coreOn = !!v.core_running;
+  setText('v2-core-state', coreOn ? '运行中' : '未运行');
+  $('v2-core-state').className = 'kpi-val ' + (coreOn ? '' : 'down');
+  let csub = '';
+  if (coreOn) {
+    csub = 'PID ' + v.core_pid + ' · RSS ' + fmtBytes(v.core_rss) + ' · 运行 ' + fmtDur(v.core_uptime);
+  }
+  setText('v2-core-sub', csub || '-');
+  const panelUrl = 'http://' + location.hostname + ':2017';
+  $('v2-panel').innerHTML = v.panel_running
+    ? '运行中（PID ' + esc(v.panel_pid) + ' · RSS ' + fmtBytes(v.panel_rss) + '） · <a class="link" target="_blank" rel="noopener" href="' + esc(panelUrl) + '">' + esc(panelUrl) + '</a>'
+    : '未运行';
+  setText('v2-proxy-total', '↓ ' + fmtBytes(vp.rx_total) + ' / ↑ ' + fmtBytes(vp.tx_total));
+  setText('v2-direct-total', '↓ ' + fmtBytes(vd.rx_total) + ' / ↑ ' + fmtBytes(vd.tx_total));
+  if (v.error) { $('error').hidden = false; $('error').textContent = v.error; }
+
+  const clients = d.clients || [];
+  $('client-body').innerHTML = clients.length ? clients.map(c => {
+    const onlineTag = c.online ? badge('在线', 'ok') : badge('离线/休眠', 'off');
+    const sig = (c.signal !== null && c.signal !== undefined) ? Number(c.signal).toFixed(0) + ' dBm' : '-';
+    return '<tr>' +
+      '<td>' + esc(c.hostname) + '</td>' +
+      '<td class="mono">' + esc(c.ip) + '</td>' +
+      '<td class="mono">' + esc(c.mac) + '</td>' +
+      '<td>' + badge(c.kind, c.kind === 'WiFi' ? '' : 'off') + '</td>' +
+      '<td class="small-num">' + sig + '</td>' +
+      '<td class="small-num">' + fmtLease(c.expires_in) + '</td>' +
+      '<td class="small-num">' + (c.conns ?? 0) + '</td>' +
+      '<td>' + onlineTag + '</td>' +
+      '</tr>';
+  }).join('') : '<tr><td colspan="8" class="empty">当前没有 DHCP 租约 / 客户端</td></tr>';
+
+  const w = d.wifi || {};
+  const ch = w.channel ? (w.channel + (w.freq ? '（' + (w.freq / 1000).toFixed(3) + ' GHz）' : '')) : '-';
+  const stateTag = badge(w.state || 'UNKNOWN', (w.state === 'ENABLED') ? 'ok' : 'off');
+  $('radio-card').innerHTML =
+    '<div class="radio-head">radio0 · 2.4GHz · ' + stateTag + '</div>' +
+    '<div class="radio-body">' +
+      '<div class="row"><b>类型:</b> ' + esc(w.radio || '-') + '</div>' +
+      '<div class="row"><b>信道:</b> ' + esc(ch) + '</div>' +
+      '<div class="row"><b>SSID:</b> ' + esc(w.ssid || '-') + '</div>' +
+      '<div class="row"><b>模式:</b> Master (AP)</div>' +
+      '<div class="row"><b>BSSID:</b> <span class="mono">' + esc(w.bssid || '-') + '</span></div>' +
+      '<div class="row"><b>加密:</b> ' + esc(w.encryption || '-') + '</div>' +
+      '<div class="row"><b>关联终端:</b> ' + (w.associations ?? 0) + '</div>' +
+      '<div class="row"><b>固件/驱动:</b> rtw_8723ds · hostapd</div>' +
+    '</div>';
+
+  const stas = w.stations || [];
+  $('sta-body').innerHTML = stas.length ? stas.map(s => {
+    const sig = s.signal !== null && s.signal !== undefined ? Number(s.signal).toFixed(0) : '-';
+    const noi = s.noise !== null && s.noise !== undefined ? Number(s.noise).toFixed(0) : '-';
+    const rxr = s.rx_bitrate !== null && s.rx_bitrate !== undefined ? Number(s.rx_bitrate).toFixed(1) + ' Mbps' : '-';
+    const txr = s.tx_bitrate !== null && s.tx_bitrate !== undefined ? Number(s.tx_bitrate).toFixed(1) + ' Mbps' : '-';
+    const host = (s.hostname ? esc(s.hostname) + ' · ' : '') + (s.ip ? '<span class="mono">' + esc(s.ip) + '</span>' : '-');
+    return '<tr>' +
+      '<td>Master<br><span class="muted">“' + esc(w.ssid || '') + '” (phy0-ap0)</span></td>' +
+      '<td class="mono">' + esc(s.mac) + '</td>' +
+      '<td>' + host + '</td>' +
+      '<td class="small-num">' + sig + ' / ' + noi + ' dBm</td>' +
+      '<td class="small-num">' + rxr + ' / ' + txr + '</td>' +
+      '<td class="small-num">' + fmtDur(s.connected_time) + '</td>' +
+      '<td class="muted small-num">' + fmtBytes(s.rx_bytes) + ' / ' + fmtBytes(s.tx_bytes) + '</td>' +
+      '</tr>';
+  }).join('') : '<tr><td colspan="7" class="empty">当前没有关联的无线终端</td></tr>';
+}
+
+async function refresh() {
+  try {
+    const r = await fetch('/api/status', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    render(d);
+    $('error').hidden = true;
+    $('live-dot').className = 'dot';
+    setText('updated', '已更新 ' + (d.time || '').slice(11));
+  } catch (e) {
+    $('live-dot').className = 'dot err';
+    const box = $('error');
+    box.hidden = false;
+    box.textContent = '无法连接状态接口：' + e.message;
+  }
+}
+setInterval(refresh, 2000);
+document.addEventListener('DOMContentLoaded', refresh);
+refresh();
+</script>
+</body>
+</html>
