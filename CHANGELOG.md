@@ -2,6 +2,12 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.24] - 2026-12-22
+
+### Changed
+
+- 关闭 `#0013`（GitHub 发布）：仓库、CI（validate 连续 success）、Labels/Milestones/Issues 同步完成；确认无密钥/密码入库；Projects 看板为可选手动步骤；备注仓库当前为 public。
+
 ## [0.1.23] - 2026-12-22
 
 ### Added
