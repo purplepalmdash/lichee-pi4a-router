@@ -2,6 +2,12 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.2] - 2026-12-22
+
+### Added
+
+- 完成 `#0001` 网口验证：新增 `docs/nic-verification.md`，确认 `end0`/`end1` 同为 DWMAC1000 + RTL8211F 千兆口；角色规划 `end0` → LAN、`end1` → 上游；更新 README/ROADMAP/摸底文档。
+
 ## [0.1.1] - 2026-12-22
 
 ### Added

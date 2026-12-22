@@ -79,6 +79,7 @@ eMMC：`mmcblk0` Y2P128，116.5 GiB，HS400。
 | `lo` | UNKNOWN | 127.0.0.1/8 |
 
 - 到网关延迟约 0.44 ms。
+- **网口硬件（#0001 验证）**：`end0`/`end1` 均为 TH1520 GMAC（DWMAC1000，`st_gmac`）+ Realtek RTL8211F 千兆 PHY，支持 10/100/1000BASE-T；`end1` 当前协商 1000Mb/s 全双工，`end0` 未接线。角色规划：`end0` → LAN，`end1` → 上游/WAN。详见 [nic-verification.md](nic-verification.md)。
 - SSH 服务已启用，远程登录账号 `debian`，具备**免密 sudo** 能力。
 - 当前**未安装防火墙**（`ufw` 不存在）。
 

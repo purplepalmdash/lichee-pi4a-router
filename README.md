@@ -29,11 +29,11 @@
 | 存储 | eMMC Y2P128 116.5GiB：`/boot` 500M，`swap` 4G，`/` 112G（已用 3.6G） |
 | GPU | PowerVR / etnaviv GC620，`pvrsrvkm.service` 已启用，`/dev/dri` 齐全 |
 | NPU | VHA（`img,ax3386-nna`），驱动为模块 `vha`，默认未加载；手动 `modprobe vha` 后出现 `/dev/vha0`，用户态运行时未装 |
-| 网络 | `end1` UP（192.168.1.80/24，网关 192.168.1.33）；`end0` DOWN；`wlan0` DOWN |
+| 网络 | `end1` UP（192.168.1.80/24，1000Mb/s 全双工，网关 192.168.1.33）；`end0` DOWN（未接线，规划为 LAN 口，硬件同 end1）；`wlan0` DOWN |
 | 桌面 | XFCE + lightdm，Chromium 109，Python 3.11（无 pip），OpenJDK 17 |
 | 工具链 | **未安装** gcc/g++/make/cmake/git/curl/wget/docker/podman |
 
-详细摸底见 [docs/hardware-survey.md](docs/hardware-survey.md)，NPU 排查见 [docs/npu-vha.md](docs/npu-vha.md)。
+详细摸底见 [docs/hardware-survey.md](docs/hardware-survey.md)，网口验证见 [docs/nic-verification.md](docs/nic-verification.md)，NPU 排查见 [docs/npu-vha.md](docs/npu-vha.md)。
 
 ## 里程碑
 
@@ -53,7 +53,7 @@ GitHub 上的 Issues / Projects 看板由本仓库 `issues/` 与 `pm/` 目录同
 
 | 编号 | 任务 | 优先级 | 里程碑 | 状态 |
 | --- | --- | --- | --- | --- |
-| [#0001](issues/0001-verify-nic-ports.md) | 验证板载网口（end0/end1）驱动与链路能力 | P1 | M1 | 待开始 |
+| [#0001](issues/0001-verify-nic-ports.md) | 验证板载网口（end0/end1）驱动与链路能力 | P1 | M1 | 已完成 |
 | [#0002](issues/0002-network-topology.md) | 确定软路由网络拓扑与地址规划 | P1 | M1 | 待开始 |
 | [#0003](issues/0003-enable-forwarding-nftables.md) | 开启 IPv4 转发并配置 nftables NAT | P1 | M1 | 待开始 |
 | [#0004](issues/0004-dnsmasq-dhcp-dns.md) | 部署 dnsmasq 提供 DHCP 与 DNS | P1 | M1 | 待开始 |

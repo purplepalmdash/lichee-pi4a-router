@@ -28,7 +28,7 @@
 
 目标：让板子作为 LAN 网关跑起来，内网设备能通过它上网。
 
-- [ ] `#0001` 验证板载网口（end0/end1）驱动与链路能力
+- [x] `#0001` 验证板载网口（end0/end1）驱动与链路能力 → [docs/nic-verification.md](docs/nic-verification.md)
 - [ ] `#0002` 确定软路由网络拓扑与地址规划
 - [ ] `#0003` 开启 IPv4 转发并配置 nftables NAT
 - [ ] `#0004` 部署 dnsmasq 提供 DHCP 与 DNS
