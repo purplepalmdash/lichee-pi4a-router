@@ -2,6 +2,13 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.20] - 2026-12-22
+
+### Added
+
+- LAN 修改支持 `force_clients`（UI 勾选项，默认开）：跨网段清空 dnsmasq 租约并重启；WiFi 终端逐个 `hostapd_cli deauthenticate` 重连；有线口 `end0` down/up 1 秒触发下游重新 DHCP；同网段保留租约仅换新网关选项。
+- 实测 `.1 → .252 → .1`（force_clients=true）：lenovo 日志重新 DHCP DISCOVER/OFFER/REQUEST/ACK，恢复 `.217`，end0/wlan0 均在 br0，端口转发与 204 正常；文档与 `#0020` 更新。
+
 ## [0.1.19] - 2026-12-22
 
 ### Added

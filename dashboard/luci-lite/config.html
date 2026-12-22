@@ -144,6 +144,11 @@
             </datalist>
             <div class="hint">支持点分十进制（如 255.255.255.0）或前缀（如 24）</div></div>
         </div>
+        <div class="form-row">
+          <label>强制客户端续租</label>
+          <div><label><input type="checkbox" id="force-clients" checked> 应用后强制已连接客户端重新获取 DHCP 地址</label>
+            <div class="hint">WiFi 关联终端会被 deauth 重连；有线口 end0 链路重置 1 秒；跨网段时会同时清空旧租约。客户端会在几秒内自动重新 DHCP（可能短暂断网）。</div></div>
+        </div>
         <div class="note">修改 LAN 地址后：DHCP 范围会自动迁移到新子网（若旧的起始/结束不在新子网内，按相同主机偏移平移）；nftables masquerade 与 v2rayA 本地网段会同步更新；LAN/WiFi 客户端需要重新获取地址，旧 LAN 地址上的面板访问会失效（WAN 侧 192.168.1.80 不变）。</div>
         <div class="actions">
           <button class="btn primary" id="btn-lan-save">保存并应用 LAN</button>
@@ -393,8 +398,8 @@ async function login() {
 }
 
 async function saveLan() {
-  const body = { address: $('lan-address').value.trim(), netmask: $('lan-netmask').value.trim() };
-  if (!confirm('确认修改 LAN 地址并应用？\n将短暂重启 dnsmasq 与 v2rayA，LAN 客户端需要重新获取地址。')) return;
+  const body = { address: $('lan-address').value.trim(), netmask: $('lan-netmask').value.trim(), force_clients: $('force-clients').checked };
+  if (!confirm('确认修改 LAN 地址并应用？\n将短暂重启 dnsmasq 与 v2rayA' + (body.force_clients ? '，并强制已连接客户端重新获取 DHCP 地址' : '') + '；LAN 客户端可能需要重新获取地址。')) return;
   $('btn-lan-save').disabled = true;
   try {
     const j = await apiFetch('/api/lan', { method: 'POST', body });

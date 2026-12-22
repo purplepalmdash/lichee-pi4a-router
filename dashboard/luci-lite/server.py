@@ -861,6 +861,30 @@ def attach_wlan0_to_bridge():
     return True
 
 
+def kick_clients_for_dhcp():
+    """强制已连接客户端重新走 DHCP：WiFi 关联终端重认证（掉线重连）+ 有线口 end0 链路重置 1 秒。"""
+    wifi_macs = []
+    out = run_cmd([HOSTAPD_CLI, "-i", "wlan0", "all_sta"])
+    for ln in out.splitlines():
+        s = ln.strip()
+        if re.fullmatch(r"(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}", s):
+            wifi_macs.append(s.lower())
+    deauth = 0
+    for mac in wifi_macs:
+        r = subprocess.run([HOSTAPD_CLI, "-i", "wlan0", "deauthenticate", mac],
+                           capture_output=True, text=True, timeout=3)
+        if r.returncode == 0:
+            deauth += 1
+    wired_bounced = False
+    if Path("/sys/class/net/end0").exists():
+        r1 = subprocess.run(["ip", "link", "set", "dev", "end0", "down"], capture_output=True, text=True, timeout=3)
+        time.sleep(1.0)
+        r2 = subprocess.run(["ip", "link", "set", "dev", "end0", "up"], capture_output=True, text=True, timeout=3)
+        wired_bounced = (r1.returncode == 0 and r2.returncode == 0)
+        time.sleep(1.0)
+    return deauth, wired_bounced
+
+
 def apply_dhcp_config(data):
     cur = get_config_snapshot()
     lan = cur["lan"]
@@ -1043,7 +1067,14 @@ def apply_lan_config(data):
         warnings.append("wlan0 重新加入 br0 失败，请检查无线桥接（ip link set wlan0 master br0）")
 
     # 2) 写入 DNSMasq 配置并应用 nftables
+    force_clients = bool(data.get("force_clients", True))
     try:
+        if new_net != old_net:
+            # 跨网段：清空旧租约，避免旧地址租约继续占用/干扰
+            try:
+                Path(LEASES_FILE).write_text("", encoding="utf-8")
+            except Exception:
+                pass
         atomic_write(DNSMASQ_CONF, new_ds, 0o644)
         os.replace(tmp_nft, NFT_BASE_CONF)
         r = subprocess.run([NFT_CMD, "-f", str(NFT_BASE_CONF)], capture_output=True, text=True, timeout=5)
@@ -1053,6 +1084,17 @@ def apply_lan_config(data):
             sr = subprocess.run([SERVICE_CMD, svc, "restart"], capture_output=True, text=True, timeout=20)
             if sr.returncode != 0:
                 warnings.append("%s 重启失败: %s" % (svc, (sr.stderr or sr.stdout).strip()[:120]))
+        if force_clients:
+            deauth, wired_bounced = kick_clients_for_dhcp()
+            part = []
+            if deauth:
+                part.append("WiFi 重认证 %d 台" % deauth)
+            if wired_bounced:
+                part.append("有线口 end0 链路重置")
+            if part:
+                warnings.append("已强制客户端重新获取 DHCP：" + "、".join(part) + "；客户端会在几秒内重新获取地址")
+            else:
+                warnings.append("未发现在线 WiFi 终端；已尝试有线口链路重置")
     except Exception as e:
         raise RuntimeError("LAN 配置写入/服务重载失败: %r" % e)
 

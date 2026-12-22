@@ -28,6 +28,17 @@ milestone: M3 安全加固与可观测
 - [x] 保留端口禁止映射；nft 预检失败不改线上；配置接口需管理密码
 - [x] 文档 `docs/config-management.md`；备份脚本纳入 `/etc/luci-lite` 与 `/etc/nftables.d`
 
+## 补充：更改 LAN 时强制客户端续租（2026-12-22）
+
+- 需求：更改 LAN 网段/地址时，强制已连接机器重新走 DHCP，避免旧租约/旧网关长时间不更新。
+- 实现：LAN API 新增 `force_clients`（UI 勾选项，默认开）：
+  - 跨网段（network 改变）时清空 `/var/lib/misc/dnsmasq.leases` 再重启 dnsmasq；
+  - WiFi 关联终端逐个 `hostapd_cli -i wlan0 deauthenticate <mac>`（掉线重连 → 自动 DHCP DISCOVER）；
+  - 有线侧 `end0` down 1 秒再 up（触发下游设备重新 DHCP），并确认 wlan0 仍在 br0；
+  - 同网段只改网关 IP 时保留租约，续租后获得新 router/gateway 选项；响应 messages 给出重认证/重置提示。
+- 实测（`10.171.172.1 → .252 → .1`，force_clients=true）：接口耗时约 3.5s；dnsmasq 日志 lenovo 重新 `DISCOVER/OFFER/REQUEST/ACK 10.171.172.217`；end0 仍为 br0 成员，lenovo 恢复 ping/204；端口转发与回退后状态正常。WiFi 侧当时无关联终端，deauth 命令未实机触发（已确认 hostapd_cli 支持）。
+- 文档：`docs/config-management.md` 增补“强制客户端重新获取 DHCP”章节。
+
 ## 备注
 
 - 修复了 `nmcli connection up lan-bridge` 会把 wlan0 移出 br0 的问题（后端自动 `ip link set wlan0 master br0`）。

@@ -21,6 +21,18 @@
 - 失败回滚：NM 应用失败时自动恢复旧地址并重新 `up`；前端显示警告（旧 LAN 地址面板访问失效、客户端需重新获取地址、端口转发目标不在新子网时提示更新）。
 - 已实测：`10.171.172.1/24` → `10.171.172.252/24` → 回 `.1`；以及整段切到 `10.171.173.1/24` → 回 `10.171.172.1/24`；期间 br0 地址、DHCP 范围（.173.100–.250）、router 选项、masquerade（10.171.173.0/24）、dnsmasq 监听、v2rayA core、hostapd 与 wlan0 桥接均正确，切回后 lenovo 客户端 204/200 正常。
 
+### 强制客户端重新获取 DHCP（`force_clients`）
+
+LAN 表单新增勾选项「强制已连接客户端重新获取 DHCP 地址」（默认勾选；API 字段 `force_clients`，默认 `true`）。应用 LAN 时：
+
+- **跨网段**（新旧 network 不同）：先清空 `/var/lib/misc/dnsmasq.leases`，再重启 `dnsmasq-lan`，旧租约作废；
+- **WiFi 终端**：枚举 `hostapd_cli all_sta`，逐个 `hostapd_cli -i wlan0 deauthenticate <mac>` → 终端掉线重连，重连后自动 DHCP DISCOVER，拿到新地址；
+- **有线终端**：`ip link set dev end0 down` → 1 秒 → `up`，让下游有线设备感知链路变化并重新 DHCP；之后确认 `wlan0` 仍在 br0；
+- 同网段只改网关 IP 时不清空租约（保留原 IP 租约），客户端续租后会拿到新的 router/网关选项；
+- 接口响应 warnings 会给出重认证数量/有线口重置提示。
+
+**实测（2026-12-22）**：`10.171.172.1 → .252 → .1`，`force_clients=true`：响应约 3.5s；`dnsmasq` 日志出现 lenovo 的 `DHCPDISCOVER → DHCPOFFER → DHCPREQUEST → DHCPACK 10.171.172.217`；end0 重新 UP 且在 br0 内，lenovo 保持 `.217` 并恢复 ping/204；端口转发 10022 与 google 204 正常。WiFi 当时没有关联终端，`deauthenticate` 未被实机触发（命令已确认存在于 hostapd_cli）。
+
 ## 2. 修改 DHCP 起始/结束地址与租期（/config → DHCP 服务器）
 
 - 表单：`起始地址`、`结束地址`、`租期（小时，1–8760 整数）`。
