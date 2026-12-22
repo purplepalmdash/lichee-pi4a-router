@@ -110,12 +110,20 @@ systemctl status dnsmasq-lan hostapd-lan v2raya luci-lite --no-pager | head -40
    - 透明代理实现方式：**TPROXY**
    - 允许局域网的连接：开
    - 规则端口分流模式：大陆白名单模式
+
+![v2rayA 面板：核心运行、大陆白名单 / 透明代理设置](screenshots/v2raya-dashboard.jpg)
+
+   > 说明：上图是早期使用 `redirect` 模式时的面板截图；现在请把「透明代理/系统代理实现方式」选为 **TPROXY**，其余设置（核心运行、大陆白名单模式、允许局域网连接、开启 IP 转发、规则端口分流）保持一致。
+
 4. DNS 设置（三张规则）：
    | 规则 | DNS 服务器 | 出口 | 域名列表 |
    | --- | --- | --- | --- |
    | 1 | `localhost` | direct | `geosite:private` |
    | 2 | `223.5.5.5` | direct | `geosite:cn` |
    | 3 | `tcp://8.8.8.8` | proxy | 留空（默认） |
+
+![v2rayA DNS 设置：三条规则（localhost / 223.5.5.5 / tcp://8.8.8.8 via proxy）](screenshots/v2raya-dns-settings.jpg)
+
    保存并重启 core（如果界面提示）。
 5. 连接 WiFi 的手机访问 `https://www.google.com/generate_204` 应返回 204；国内站点正常。
 

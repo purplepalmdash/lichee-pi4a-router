@@ -2,6 +2,13 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.2.1] - 2026-12-22
+
+### Changed
+
+- 将仓库根目录的两张 v2rayA 配置截图改名并移动到 `docs/screenshots/`：`v2raya-dashboard.jpg`（面板透明代理/大陆白名单设置，截图为早期 redirect 模式，文档注明现用 TPROXY）与 `v2raya-dns-settings.jpg`（三条 DNS 规则）。
+- `docs/install.md` 的「4. 配置 v2rayA（必须手工）」章节引用这两张截图并补充说明。
+
 ## [0.2.0] - 2026-12-22
 
 ### Added
