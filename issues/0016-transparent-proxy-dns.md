@@ -26,4 +26,12 @@ milestone: M5 透明代理与智能分流（Passwall 类）
 - **阻塞点 B（待处理）**：我们的 `table ip router` forward 链目前只允许 `br0 → end1`；若启用 TUN，需要放行 `br0 → TUN` 的转发（具体 tun 接口名待开启后确认），否则无线/有线客户端流量会被我们的防火墙丢弃。
 - DNS：当前 DHCP 下发 `223.5.5.5`/`180.76.76.76`；启用透明代理后按实测结果决定是否改为下发 `10.171.172.1` 并做分流/防污染。
 
+## 进展（2026-12-22 下午）
+
+- 用户在 v2rayA 面板启用透明代理：**redirect 模式 + 大陆白名单模式**，core 运行；生成 `inet v2raya`（prerouting TCP redirect→52345；DNS 53 redirect→52353）与 `inet v2raya_dns` 表。
+- **已修复一个问题**：我们的 `table ip router` input 默认 drop 会丢弃被 redirect 到本机的 52345/52353 端口，导致 LAN 客户端 DNS 超时；已在 `configs/nftables.conf` 放行 `br0 → tcp 52345/52353`、`udp 52353` 并热加载到 `/etc/nftables.conf`。
+- 修复后 veth/netns 模拟客户端实测：`www.baidu.com` 解析成功（约 13ms）、HTTPS 200（约 213ms）；`www.google.com`/`www.youtube.com`/`github.com` 解析返回 **SERVFAIL**。
+- 定位：v2rayA DNS 模块的默认上游 `1.0.0.1:53 via proxy` 报错 `dns read data via dispatcher: unexpected EOF`；手工经 socks5（20170）UDP 查 `1.0.0.1`/`8.8.8.8` 均成功，TCP 查 `8.8.8.8` 也成功。→ 需把默认上游改为 `tcp://8.8.8.8`（或 `https://1.1.1.1/dns-query`）且出站走 proxy。
+- 备注：`redirect` 模式只代理 TCP（UDP 除 DNS 外不走代理）；如需 UDP 全代理后续可改 `tun`（需同时在 nft forward 放行 `br0 → TUN`）。
+
 > AI生成

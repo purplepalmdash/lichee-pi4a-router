@@ -2,6 +2,13 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.9] - 2026-12-22
+
+### Fixed
+
+- `configs/nftables.conf` 放行 LAN 侧到 v2rayA redirect 端口（tcp 52345/52353、udp 52353），修复 input 默认 drop 导致透明代理/DNS 被丢弃的问题并热加载。
+- 记录 `#0016` 排查结论：国内站点经 redirect 正常；海外域名 SERVFAIL 因 DNS 模块默认上游 `1.0.0.1` via proxy UDP 异常，需改用 `tcp://8.8.8.8` 或 DoH。
+
 ## [0.1.8] - 2026-12-22
 
 ### Changed
