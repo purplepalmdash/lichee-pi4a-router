@@ -2,6 +2,15 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.2.0] - 2026-12-22
+
+### Added
+
+- 面向新用户的**一键交付包**（`#0022`）：仓库根 `install.sh`（依赖安装 / 配置生成 / NetworkManager 网桥 / 精简桌面 / 服务启用 / 信息输出；参数校验与密码/WiFi 默认值自动生成；hostapd 用内置 vendor deb + sha256；v2rayA 官方 deb 下载/离线指定 + sha256）。
+- `vendor/hostapd_2.10-24+deb13u1_riscv64.deb`；`scripts/build-release.sh` 生成 `dist/lichee-pi4a-router-v0.2.0.tar.gz` + sha256；`.gitignore` 忽略 `dist/`。
+- 新增 `docs/install.md`：准备、安装、首次验证、v2rayA 手工配置（订阅/TPROXY/DNS）、`/config` 常用项、备份/排障/安全提醒/已知边界。
+- README 增加“一键安装 / 交付包”入口；`#0022` 文档与记录。
+
 ## [0.1.26] - 2026-12-22
 
 ### Added

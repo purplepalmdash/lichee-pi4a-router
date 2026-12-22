@@ -58,6 +58,7 @@
 ### M4 文档归档与发布 — 已完成（Projects 看板可选）
 
 - [x] `#0013` 发布项目到 GitHub（仓库、看板、CI）→ 仓库/CI/Issue 同步完成；Projects 看板为可选手动步骤
+- [x] `#0022` 一键交付包：install.sh 与新手安装指南 → [docs/install.md](docs/install.md)
 
 **退出标准**：GitHub 仓库可访问、Issues/看板同步完成、CI 通过、README 可独立交接。
 

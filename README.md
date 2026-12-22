@@ -5,7 +5,20 @@
 - **设备**：Sipeed Lichee Pi 4A · TH1520 · 4×C910 @1.85GHz · 16GB RAM · 128GB eMMC
 - **系统**：Debian 13 (trixie) revyos · 内核 6.6.137-th1520
 - **地址**：`192.168.1.80`（end1，当前 DHCP）
-- **当前阶段**：`M0 硬件与基线摸底` 已完成，`M1 软路由基础平台` 进行中
+- **当前阶段**：核心功能已完成（M1–M4 完成；M5 代理基线待 1h 长稳压测收尾）
+
+## 给新用户：一键安装 / 交付包
+
+想在自己的 Lichee Pi 4A（Debian 13 revyos）上复刻同款软路由：请直接看 **[docs/install.md](docs/install.md)**。
+
+```bash
+git clone https://github.com/purplepalmdash/lichee-pi4a-router.git
+cd lichee-pi4a-router
+sudo bash install.sh        # 自动装依赖/写配置/起服务；完成后输出 WiFi 密码、2018 管理密码与后续步骤
+```
+
+- 完整交付包：`scripts/build-release.sh` 生成 `dist/lichee-pi4a-router-v0.2.0.tar.gz`（含 install.sh、vendor hostapd deb、configs、dashboard、scripts、docs）。
+- 安装后仍需手工完成 v2rayA 面板的订阅导入 / TPROXY / DNS 分流（步骤见 `docs/install.md` 第 4 节）。
 
 ## 项目目标
 
@@ -68,6 +81,7 @@ GitHub 上的 Issues / Projects 看板由本仓库 `issues/` 与 `pm/` 目录同
 | [#0019](issues/0019-status-dashboard.md) | 部署 2018 端口 LuCI 风格状态面板 | P2 | M3 | 已完成 |
 | [#0020](issues/0020-config-management.md) | 2018 面板：LAN/DHCP/端口转发配置 | P2 | M3 | 已完成 |
 | [#0021](issues/0021-wifi-config-factory-reset.md) | 2018 面板：WiFi SSID/密码修改与 Factory Reset | P2 | M3 | 已完成 |
+| [#0022](issues/0022-delivery-package.md) | 一键交付包：install.sh 与新手安装指南 | P1 | M4 | 已完成 |
 | [#0013](issues/0013-github-publish.md) | 发布项目到 GitHub（仓库、看板、CI） | P1 | M4 | 已完成 |
 | [#0014](issues/0014-transparent-proxy-research.md) | 评估 Passwall 类透明代理方案（订阅 + 透明代理 + 分流） | P2 | M5 | 已完成（采用 v2rayA） |
 | [#0015](issues/0015-deploy-v2raya.md) | 部署 v2rayA 与订阅管理 | P2 | M5 | 已完成 |

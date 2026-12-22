@@ -15,3 +15,6 @@ venv/
 *.key
 *.pem
 wireguard/
+
+# 构建产物
+dist/
