@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 本地/临时产物
+*.log
+*.tmp
+*.bak
+.temp/
+
+# 环境与密钥（切勿入库）
+.env
+*.key
+*.pem
+wireguard/

@@ -1,0 +1,25 @@
+name: 缺陷报告
+description: 报告软路由运行中遇到的问题
+title: "[Bug] "
+labels: ["type/bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 发生了什么
+    validations:
+      required: true
+  - type: textarea
+    id: expect
+    attributes:
+      label: 期望行为
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤与采集
+      description: 命令、日志（dmesg/journalctl）、配置片段
+    validations:
+      required: true

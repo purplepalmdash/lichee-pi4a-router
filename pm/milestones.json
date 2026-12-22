@@ -1,0 +1,18 @@
+[
+  {
+    "title": "M1 软路由基础平台",
+    "description": "双网口规划、IPv4 转发与 nftables NAT、dnsmasq（DHCP/DNS）、吞吐基线。退出标准：LAN 设备经板子可稳定访问外网，重启后配置自恢复，有吞吐数据。"
+  },
+  {
+    "title": "M2 外网接入与远程访问",
+    "description": "WAN 接入（DHCP/PPPoE）、WireGuard 远程接入、AIC8800 无线 AP 可行性。退出标准：外网接入稳定在线，远程接入可用，无线 AP 有明确结论。"
+  },
+  {
+    "title": "M3 安全加固与可观测",
+    "description": "SSH/防火墙加固、资源与流量监控、配置备份与恢复。退出标准：默认拒绝防火墙生效、SSH 仅管理口可达、监控可用、备份可恢复。"
+  },
+  {
+    "title": "M4 文档归档与发布",
+    "description": "GitHub 仓库发布、Projects 看板、CI 校验与文档归档。退出标准：远程仓库可访问、看板同步完成、CI 通过、README 可独立交接。"
+  }
+]

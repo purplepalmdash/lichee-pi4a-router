@@ -1,0 +1,40 @@
+name: 任务类
+description: 登记一个可执行的软路由任务
+title: "[任务] "
+labels: ["type/task"]
+body:
+  - type: markdown
+    attributes:
+      value: "常规任务请优先在仓库 `issues/` 目录新增文件并同步，此表单用于临时登记。"
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景
+      description: 为什么需要这个任务
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目标
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      placeholder: "- [ ] 条件 1"
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: 里程碑
+      options:
+        - M1 软路由基础平台
+        - M2 外网接入与远程访问
+        - M3 安全加固与可观测
+        - M4 文档归档与发布
+        - 待定
+    validations:
+      required: false

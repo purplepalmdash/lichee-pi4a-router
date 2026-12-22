@@ -1,0 +1,106 @@
+# Lichee Pi 4A 软路由改造
+
+把一块 **Sipeed Lichee Pi 4A（TH1520，RISC-V）** 改造成一台可用的软路由。
+
+- **设备**：Sipeed Lichee Pi 4A · TH1520 · 4×C910 @1.85GHz · 8GB RAM · 128GB eMMC
+- **系统**：Debian 13 (trixie) revyos · 内核 6.6.137-th1520
+- **地址**：`192.168.1.80`（end1，当前 DHCP）
+- **当前阶段**：`M0 硬件与基线摸底` 已完成，`M1 软路由基础平台` 进行中
+
+## 项目目标
+
+1. 以这块板子替代/补充现有家用或实验室路由器，承担 **LAN 网关、NAT 转发、DHCP/DNS** 等基础职责。
+2. 在此基础上按需叠加 **远程接入（WireGuard）、无线 AP、流量监控、配置备份** 等能力。
+3. 所有配置、脚本、决策记录全部进入 Git 仓库，最终 **同步到 GitHub**，做到可复现、可回滚、可协作。
+
+### 非目标
+
+- 不在首版追求 10G/2.5G 线速转发或专业级防火墙功能（C910 四核的性能边界需实测）。
+- 不默认启用容器/虚拟机等重负载。
+- 不把 NPU（VHA）作为软路由的前置依赖，仅作可选评估。
+
+## 硬件与系统现状
+
+| 项目 | 现状 |
+| --- | --- |
+| 型号 | Sipeed Lichee Pi 4A（`sipeed,lichee-pi-4a` / `thead,th1520`） |
+| CPU | 4 × T-Head C910，RV64GC，最高 1.85GHz；`xtheadvector` 因 Ghostwrite 被内核禁用 |
+| 内存 | 8GB 物理（系统可见 7.6GiB），CMA 预留 768MiB；另有 4GB swap |
+| 存储 | eMMC Y2P128 116.5GiB：`/boot` 500M，`swap` 4G，`/` 112G（已用 3.6G） |
+| GPU | PowerVR / etnaviv GC620，`pvrsrvkm.service` 已启用，`/dev/dri` 齐全 |
+| NPU | VHA（`img,ax3386-nna`），驱动为模块 `vha`，默认未加载；手动 `modprobe vha` 后出现 `/dev/vha0`，用户态运行时未装 |
+| 网络 | `end1` UP（192.168.1.80/24，网关 192.168.1.33）；`end0` DOWN；`wlan0` DOWN |
+| 桌面 | XFCE + lightdm，Chromium 109，Python 3.11（无 pip），OpenJDK 17 |
+| 工具链 | **未安装** gcc/g++/make/cmake/git/curl/wget/docker/podman |
+
+详细摸底见 [docs/hardware-survey.md](docs/hardware-survey.md)，NPU 排查见 [docs/npu-vha.md](docs/npu-vha.md)。
+
+## 里程碑
+
+| 里程碑 | 目标 | 状态 |
+| --- | --- | --- |
+| M0 硬件与基线摸底 | 摸清硬件、系统、网络与外设，形成基线文档 | 已完成 |
+| M1 软路由基础平台 | 双网口规划、内核转发与 nftables NAT、dnsmasq（DHCP/DNS）、吞吐基线 | 进行中 |
+| M2 外网接入与远程访问 | WAN 接入（DHCP/PPPoE）、WireGuard、无线 AP 评估 | 待开始 |
+| M3 安全加固与可观测 | SSH/防火墙加固、监控、配置备份 | 待开始 |
+| M4 文档归档与发布 | GitHub 仓库发布、看板、CI 与文档归档 | 待开始 |
+
+完整拆解、范围与风险见 [ROADMAP.md](ROADMAP.md)。
+
+## 任务看板（仓库内视图）
+
+GitHub 上的 Issues / Projects 看板由本仓库 `issues/` 与 `pm/` 目录同步而来，**仓库是任务数据的唯一事实来源**。
+
+| 编号 | 任务 | 优先级 | 里程碑 | 状态 |
+| --- | --- | --- | --- | --- |
+| [#0001](issues/0001-verify-nic-ports.md) | 验证板载网口（end0/end1）驱动与链路能力 | P1 | M1 | 待开始 |
+| [#0002](issues/0002-network-topology.md) | 确定软路由网络拓扑与地址规划 | P1 | M1 | 待开始 |
+| [#0003](issues/0003-enable-forwarding-nftables.md) | 开启 IPv4 转发并配置 nftables NAT | P1 | M1 | 待开始 |
+| [#0004](issues/0004-dnsmasq-dhcp-dns.md) | 部署 dnsmasq 提供 DHCP 与 DNS | P1 | M1 | 待开始 |
+| [#0008](issues/0008-throughput-benchmark.md) | 转发吞吐与性能基线测试 | P1 | M1 | 待开始 |
+| [#0005](issues/0005-wan-access.md) | 配置 WAN 接入（DHCP/PPPoE） | P1 | M2 | 待开始 |
+| [#0007](issues/0007-wifi-ap.md) | 评估 AIC8800 无线网卡的 AP 模式 | P2 | M2 | 待开始 |
+| [#0009](issues/0009-wireguard.md) | 配置 WireGuard 远程接入 | P2 | M2 | 待开始 |
+| [#0006](issues/0006-ssh-hardening.md) | 系统与 SSH 安全加固 | P2 | M3 | 待开始 |
+| [#0010](issues/0010-monitoring.md) | 资源与流量监控 | P3 | M3 | 待开始 |
+| [#0011](issues/0011-backup-config.md) | 配置备份与恢复脚本 | P2 | M3 | 待开始 |
+| [#0013](issues/0013-github-publish.md) | 发布项目到 GitHub（仓库、看板、CI） | P1 | M4 | 待开始 |
+| [#0012](issues/0012-npu-evaluation.md) | 评估 VHA NPU 在软路由上的可用性 | P3 | 待定 | 待开始 |
+
+## 目录结构
+
+```
+.
+├── README.md                 # 项目总览（本文件）
+├── ROADMAP.md                # 里程碑、范围、WBS、风险
+├── CHANGELOG.md              # 变更记录
+├── docs/                     # 技术文档与调研记录
+│   ├── hardware-survey.md    # 硬件/系统/网络摸底
+│   ├── npu-vha.md            # NPU(VHA) 设备节点排查
+│   └── project-management.md # 项目管理规范与 GitHub 同步步骤
+├── pm/                       # 项目管理元数据（可被脚本同步到 GitHub）
+│   ├── labels.json           # 标签定义
+│   └── milestones.json       # 里程碑定义
+├── issues/                   # 任务/Issue 草案（唯一事实来源）
+├── scripts/
+│   └── github_sync.py        # 把 pm/ 与 issues/ 同步到 GitHub 的脚本
+└── .github/                  # Issue/PR 模板与 CI 校验
+```
+
+## 项目管理
+
+采用 **GitHub 原生项目管理**（Issues + Milestones + Projects 看板），并由仓库内文件驱动：
+
+- 新增/修改任务：编辑 `issues/` 下的 Markdown，**不要直接只在网页上改**，避免下一次同步被覆盖。
+- 校验：`python3 scripts/github_sync.py --dry-run`（CI 也会执行）。
+- 同步到 GitHub：见 [docs/project-management.md](docs/project-management.md)。
+- 约定：分支 `issue/<编号>-<slug>`，提交遵循 `feat/fix/docs/chore` 前缀，PR 关联对应 Issue。
+
+## 快速开始（维护者）
+
+```bash
+python3 scripts/github_sync.py --dry-run          # 本地校验任务数据
+git switch -c issue/0003-enable-forwarding        # 开工
+```
+
+> AI生成

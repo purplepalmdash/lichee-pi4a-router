@@ -1,0 +1,62 @@
+[
+  {
+    "name": "type/task",
+    "color": "1D76DB",
+    "description": "可执行的实施任务"
+  },
+  {
+    "name": "type/research",
+    "color": "8957E5",
+    "description": "调研与可行性评估"
+  },
+  {
+    "name": "type/docs",
+    "color": "0075CA",
+    "description": "文档与发布"
+  },
+  {
+    "name": "type/bug",
+    "color": "D73A4A",
+    "description": "缺陷与异常"
+  },
+  {
+    "name": "area/network",
+    "color": "0E8A16",
+    "description": "网络、转发与接入"
+  },
+  {
+    "name": "area/system",
+    "color": "FBCA04",
+    "description": "系统与运维"
+  },
+  {
+    "name": "area/security",
+    "color": "B60205",
+    "description": "安全加固"
+  },
+  {
+    "name": "area/wifi",
+    "color": "5319E7",
+    "description": "无线相关"
+  },
+  {
+    "name": "area/tooling",
+    "color": "6E7781",
+    "description": "仓库、工具链与自动化"
+  },
+  {
+    "name": "priority/P1",
+    "color": "D93F0B",
+    "description": "高优先级，当前里程碑必做"
+  },
+  {
+    "name": "priority/P2",
+    "color": "FBCA04",
+    "description": "中优先级"
+  },
+  {
+    "name": "priority/P3",
+    "color": "0E8A16",
+    "description": "低优先级 / 可选"
+  }
+]
