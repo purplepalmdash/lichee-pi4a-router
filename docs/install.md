@@ -2,6 +2,7 @@
 
 > 面向「拿到一块 Lichee Pi 4A（TH1520，Debian 13 revyos）想复刻一台同款软路由」的同学。
 > 项目仓库：`github.com/purplepalmdash/lichee-pi4a-router`（当前 public）
+> 验证状态：**2026-12-22 用户在新刷的板子上按本文流程 + `install.sh` 完成一键安装并验证成功。**
 
 ## 0. 交付包里有什么
 

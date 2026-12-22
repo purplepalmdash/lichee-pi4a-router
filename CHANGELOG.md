@@ -2,6 +2,13 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.2.4] - 2026-12-22
+
+### Changed
+
+- 用户在新刷的板子上按交付包完成一键安装并验证成功。
+- `README.md` 顶部与“一键安装 / 交付包”章节强化 `docs/install.md` 入口，明确其中包含全部详细命令与逐步说明；更新当前阶段与验证状态；`docs/install.md` 顶部记录验证通过。
+
 ## [0.2.3] - 2026-12-22
 
 ### Changed

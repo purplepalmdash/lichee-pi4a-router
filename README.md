@@ -2,14 +2,19 @@
 
 把一块 **Sipeed Lichee Pi 4A（TH1520，RISC-V）** 改造成一台可用的软路由。
 
+> **新用户请先阅读：[docs/install.md](docs/install.md)**
+> 里面包含**完整的详细命令与逐步说明**：刷机准备、一键安装脚本全部参数、首次验证检查命令、v2rayA 手工配置、`/config` 各项设置、备份恢复与故障排查。本 README 只提供概览与一键入口。
+
 - **设备**：Sipeed Lichee Pi 4A · TH1520 · 4×C910 @1.85GHz · 16GB RAM · 128GB eMMC
 - **系统**：Debian 13 (trixie) revyos · 内核 6.6.137-th1520
 - **地址**：`192.168.1.80`（end1，当前 DHCP）
-- **当前阶段**：核心功能已完成（M1–M4 完成；M5 代理基线待 1h 长稳压测收尾）
+- **当前阶段**：核心功能与一键交付包已完成；已在新刷的板子上完成整机安装验证（2026-12-22）
 
 ## 给新用户：一键安装 / 交付包
 
-想在自己的 Lichee Pi 4A（Debian 13 revyos）上复刻同款软路由：请直接看 **[docs/install.md](docs/install.md)**。
+想在自己的 Lichee Pi 4A（Debian 13 revyos）上复刻同款软路由：
+
+**详细命令、参数说明与验证步骤全部在 [docs/install.md](docs/install.md)（必读）。**
 
 ```bash
 git clone https://github.com/purplepalmdash/lichee-pi4a-router.git
@@ -17,8 +22,9 @@ cd lichee-pi4a-router
 sudo bash install.sh        # 自动装依赖/写配置/起服务；完成后输出 WiFi 密码、2018 管理密码与后续步骤
 ```
 
+- 完整命令手册：[docs/install.md](docs/install.md)（安装参数、首次验证、v2rayA 订阅/TPROXY/DNS 配置、`/config`、备份/排障）
 - 完整交付包：`scripts/build-release.sh` 生成 `dist/lichee-pi4a-router-v0.2.0.tar.gz`（含 install.sh、vendor hostapd deb、configs、dashboard、scripts、docs）。
-- 安装后仍需手工完成 v2rayA 面板的订阅导入 / TPROXY / DNS 分流（步骤见 `docs/install.md` 第 4 节）。
+- 安装后仍需手工完成 v2rayA 面板的订阅导入 / TPROXY / DNS 分流（步骤与截图见 [docs/install.md](docs/install.md) 第 4 节）。
 
 ## 项目目标
 
