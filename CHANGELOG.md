@@ -2,6 +2,14 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.11] - 2026-12-22
+
+### Changed
+
+- 用户实机确认 WiFi 客户端可访问海外站点，`#0016` 关闭。
+- 新增 `#0018` 整机重启后服务自恢复验证（从 #0016 拆出），归入 M1。
+- 更新 README、ROADMAP、`issues/0016`。
+
 ## [0.1.10] - 2026-12-22
 
 ### Fixed
