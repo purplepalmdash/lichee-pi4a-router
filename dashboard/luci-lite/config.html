@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lichee Pi 4A · 网络设置</title>
+<style>
+  :root {
+    --topbar: #1c2b3b; --accent: #2f6fd6; --text: #24323f; --muted: #6b7a88;
+    --line: #dde3ea; --bg: #f3f5f8; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px; line-height: 1.5; }
+  .topbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 18px;
+    padding: 0 22px; height: 52px; color: #fff;
+    background: linear-gradient(90deg, #182635 0%, #22364a 100%); box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+  .brand { font-size: 20px; font-weight: 700; white-space: nowrap; }
+  .brand .sub { font-size: 12px; font-weight: 400; opacity: .7; margin-left: 8px; }
+  .topbar nav { display: flex; gap: 2px; flex: 1; }
+  .topbar nav a { color: #d8e2ec; text-decoration: none; font-size: 13px; padding: 6px 11px; border-radius: 3px; white-space: nowrap; }
+  .topbar nav a:hover, .topbar nav a.active { background: rgba(255,255,255,.14); color: #fff; }
+  .topbar .who { font-size: 12px; color: #c8d6e4; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 22px 60px; }
+  h1 { font-size: 26px; margin: 6px 0 16px; font-weight: 600; color: #1d2c3b; }
+  h2 { font-size: 20px; font-weight: 600; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #c9d2dc; color: #1d2c3b; }
+  h3 { font-size: 16px; font-weight: 600; margin: 16px 0 8px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 3px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  .table-wrap { overflow-x: auto; }
+  table.luci { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.luci th, table.luci td { padding: 8px 12px; border-bottom: 1px solid #e7ebf0; text-align: left; vertical-align: middle; }
+  table.luci th { background: #eff3f8; color: #34495e; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+  table.luci tbody tr:last-child td { border-bottom: 0; }
+  table.luci tbody tr:hover { background: #f8fafc; }
+  table.kv th { width: 180px; background: transparent; color: #475b6d; font-weight: 600; font-size: 13.5px; border-bottom: 1px solid #edf0f3; }
+  table.kv td { border-bottom: 1px solid #edf0f3; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid #cfd8e1; margin: 10px 0 18px; overflow-x: auto; }
+  .tabs button { background: #eef2f7; border: 1px solid #cfd8e1; border-bottom: 0; border-radius: 3px 3px 0 0;
+    padding: 8px 16px; font-size: 14px; color: #36506a; cursor: pointer; white-space: nowrap; }
+  .tabs button.active { background: #fff; color: #1d4f91; font-weight: 600; border-color: #cfd8e1; box-shadow: 0 -2px 0 var(--accent) inset; }
+  .tabpane { display: none; }
+  .tabpane.active { display: block; }
+  .form-row { display: grid; grid-template-columns: 190px 1fr; gap: 8px 18px; align-items: start; margin: 10px 0; }
+  .form-row label { color: #3f5366; font-weight: 600; padding-top: 6px; text-align: right; }
+  .form-row .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  input[type=text], input[type=number], select, input[type=password] {
+    width: 100%; max-width: 420px; padding: 6px 9px; border: 1px solid #c4ced9; border-radius: 2px;
+    font-size: 14px; color: #1f2d3b; background: #fff; }
+  input:focus, select:focus { outline: 2px solid #bfd5f5; border-color: var(--accent); }
+  input[type=checkbox] { width: 16px; height: 16px; vertical-align: middle; }
+  .btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 14px; font-size: 13px; border-radius: 3px;
+    border: 1px solid #b9c5d2; background: #f6f8fb; color: #263a4d; cursor: pointer; }
+  .btn:hover { background: #eaf0f7; }
+  .btn.primary { background: var(--accent); border-color: #285fb8; color: #fff; }
+  .btn.primary:hover { background: #255ec0; }
+  .btn.green { background: #23843b; border-color: #1b6b2f; color: #fff; }
+  .btn.danger { background: #fff; border-color: #d58a82; color: #b3261e; }
+  .btn.small { padding: 3px 9px; font-size: 12px; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .actions { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .note { background: #fff8e6; border: 1px solid #f0d38e; color: #805600; padding: 8px 12px; border-radius: 3px; font-size: 13px; margin: 10px 0; }
+  .msg { padding: 8px 12px; border-radius: 3px; margin: 12px 0; font-size: 13px; display: none; white-space: pre-wrap; }
+  .msg.ok { display: block; background: #e8f5e9; border: 1px solid #b7dfc0; color: #175c2a; }
+  .msg.err { display: block; background: #fdecea; border: 1px solid #f5c2bd; color: #8e1c14; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 9px; font-size: 12px; background: #e8f0fb; color: #1f4f9a; white-space: nowrap; }
+  .tag.ok { background: #e6f4ea; color: #17692f; }
+  .tag.off { background: #eceff1; color: #607d8b; }
+  .loginbox { max-width: 430px; margin: 26px auto; }
+  .loginbox p { margin: 0 0 14px; color: #475b6d; }
+  .loginrow { display: flex; gap: 8px; }
+  .loginrow input { flex: 1; max-width: none; }
+  .small { font-size: 12px; }
+  .pf-match b { color: #1565c0; } .pf-to b { color: #1e7e34; }
+  .editor { background: #f8fafc; border: 1px solid #dbe3ec; border-radius: 3px; padding: 12px 16px; margin: 0 0 14px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 14px; }
+  @media (max-width: 850px) { .grid4 { grid-template-columns: repeat(2, 1fr); } .form-row { grid-template-columns: 1fr; } .form-row label { text-align: left; padding-top: 0; } }
+  @media (max-width: 520px) { .grid4 { grid-template-columns: 1fr; } }
+  .footer { margin-top: 34px; color: var(--muted); font-size: 12px; text-align: center; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Lichee Pi 4A <span class="sub">网络设置</span></div>
+  <nav>
+    <a href="/">状态</a>
+    <a href="/config" class="active">网络设置</a>
+  </nav>
+  <div class="who"><span id="who">未登录</span><button id="btn-logout" class="btn small hidden">退出</button></div>
+</header>
+<main>
+  <h1>网络设置</h1>
+  <div id="msg" class="msg"></div>
+
+  <section id="login-box" class="card loginbox">
+    <h2 style="margin-top:0">管理密码</h2>
+    <p>修改 LAN / DHCP / 端口转发需要管理密码（保存在板子 `/etc/luci-lite/admin_password`）。</p>
+    <div class="loginrow">
+      <input type="password" id="login-pwd" placeholder="输入管理密码" autocomplete="current-password">
+      <button class="btn primary" id="btn-login">解锁</button>
+    </div>
+    <div class="muted" style="margin-top:10px">只读状态页 `http://192.168.1.80:2018/` 无需密码。</div>
+  </section>
+
+  <div id="cfg-wrap" class="hidden">
+    <div class="tabs">
+      <button data-tab="lan" class="active">LAN 接口</button>
+      <button data-tab="dhcp">DHCP 服务器</button>
+      <button data-tab="pf">端口转发</button>
+    </div>
+
+    <!-- LAN -->
+    <section id="tab-lan" class="tabpane active">
+      <h2>LAN 接口（br0）</h2>
+      <div class="panel" style="margin-bottom:16px">
+        <table class="luci kv">
+          <tbody>
+            <tr><th>设备</th><td>br0（桥接 end0 + wlan0）</td></tr>
+            <tr><th>MAC</th><td id="lan-mac" class="mono">-</td></tr>
+            <tr><th>当前 IPv4 / 掩码</th><td id="lan-current" class="mono">-</td></tr>
+            <tr><th>网络 / 广播</th><td id="lan-net-bcast" class="mono">-</td></tr>
+            <tr><th>WAN 网关</th><td id="lan-wan-gw" class="mono">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="form-row">
+          <label for="lan-address">IPv4 地址</label>
+          <div><input type="text" id="lan-address" placeholder="例如 10.171.172.1" autocomplete="off">
+            <div class="hint">LAN 网关 / 面板的 LAN 地址（例如 10.171.172.1）</div></div>
+        </div>
+        <div class="form-row">
+          <label for="lan-netmask">IPv4 子网掩码</label>
+          <div><input type="text" id="lan-netmask" list="mask-list" placeholder="255.255.255.0" autocomplete="off">
+            <datalist id="mask-list">
+              <option value="255.255.255.0">/24</option>
+              <option value="255.255.0.0">/16</option>
+              <option value="255.255.255.128">/25</option>
+              <option value="255.255.254.0">/23</option>
+            </datalist>
+            <div class="hint">支持点分十进制（如 255.255.255.0）或前缀（如 24）</div></div>
+        </div>
+        <div class="note">修改 LAN 地址后：DHCP 范围会自动迁移到新子网（若旧的起始/结束不在新子网内，按相同主机偏移平移）；nftables masquerade 与 v2rayA 本地网段会同步更新；LAN/WiFi 客户端需要重新获取地址，旧 LAN 地址上的面板访问会失效（WAN 侧 192.168.1.80 不变）。</div>
+        <div class="actions">
+          <button class="btn primary" id="btn-lan-save">保存并应用 LAN</button>
+          <span class="muted">会短暂重启 dnsmasq 与 v2rayA</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- DHCP -->
+    <section id="tab-dhcp" class="tabpane">
+      <h2>DHCP 服务器（dnsmasq-lan）</h2>
+      <div class="panel" style="margin-bottom:16px">
+        <table class="luci kv">
+          <tbody>
+            <tr><th>当前 LAN 网段</th><td id="dhcp-lan-info" class="mono">-</td></tr>
+            <tr><th>当前租约范围</th><td id="dhcp-current" class="mono">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="form-row">
+          <label for="dhcp-start">起始地址</label>
+          <div><input type="text" id="dhcp-start" placeholder="10.171.172.100" autocomplete="off">
+            <div class="hint">必须在 LAN 子网内，且不能是网关/网络地址/广播地址</div></div>
+        </div>
+        <div class="form-row">
+          <label for="dhcp-end">结束地址</label>
+          <div><input type="text" id="dhcp-end" placeholder="10.171.172.250" autocomplete="off">
+            <div class="hint">必须 ≥ 起始地址；范围包含的地址将分配给客户端</div></div>
+        </div>
+        <div class="form-row">
+          <label for="dhcp-lease">租期（小时）</label>
+          <div><input type="number" id="dhcp-lease" min="1" max="8760" step="1" placeholder="12">
+            <div class="hint">1–8760 的整数小时；会写入 dnsmasq 配置（例如 12h）并重启 dnsmasq-lan</div></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="btn-dhcp-save">保存并应用 DHCP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Port forwards -->
+    <section id="tab-pf" class="tabpane">
+      <h2>防火墙 - 端口转发（Port Forwards）</h2>
+      <p class="muted">把 WAN 口（end1）上的端口映射到 LAN 内某台主机的端口。外部访问示例：<span class="mono">ssh -p 10022 user@192.168.1.80</span> → 转发到 LAN 主机的 22 端口。</p>
+      <div class="note">WAN 口本身位于上级路由器后面；从互联网访问还需要在上级路由器上把对应端口转发到本板 192.168.1.80。板子保留端口（22/53/2017/2018/52345/52353/20170-20172）禁止映射。</div>
+
+      <div id="pf-editor" class="editor hidden">
+        <h3 id="pf-editor-title" style="margin-top:0">添加规则</h3>
+        <div class="grid4">
+          <div><label class="muted">名称</label><input type="text" id="pf-name" placeholder="例如 lenovo-ssh" autocomplete="off"></div>
+          <div><label class="muted">协议</label>
+            <select id="pf-proto"><option value="tcp">TCP</option><option value="udp">UDP</option><option value="both">TCP+UDP</option></select></div>
+          <div><label class="muted">WAN 端口（外部访问）</label><input type="number" id="pf-wan" min="1" max="65535" placeholder="10022"></div>
+          <div><label class="muted">LAN 目标 IP</label><input type="text" id="pf-ip" placeholder="10.171.172.217" autocomplete="off"></div>
+          <div><label class="muted">LAN 目标端口</label><input type="number" id="pf-lan" min="1" max="65535" placeholder="22"></div>
+          <div><label class="muted">启用</label><div style="padding-top:7px"><label><input type="checkbox" id="pf-enabled" checked> 启用此规则</label></div></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="btn-pf-ok">确定</button>
+          <button class="btn" id="btn-pf-cancel">取消</button>
+        </div>
+      </div>
+
+      <div class="panel table-wrap">
+        <table class="luci">
+          <thead><tr><th>名称</th><th>协议</th><th>匹配（WAN 口）</th><th>转发到（LAN）</th><th>启用</th><th>操作</th></tr></thead>
+          <tbody id="pf-body"><tr><td colspan="6" class="muted" style="text-align:center;padding:18px">加载中…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button class="btn green" id="btn-pf-add">＋ 添加规则</button>
+        <button class="btn primary" id="btn-pf-save">保存并应用</button>
+        <button class="btn" id="btn-pf-reset">重置</button>
+        <span class="muted" id="pf-dirty"></span>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">Lichee Pi 4A 管理面板 · 端口 2018 · LAN / DHCP / 端口转发配置 · 只在本机生效</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let cfg = null;
+let pfRules = [];
+let pfEditing = null; // index or -1 for new
+let pfDirty = false;
+
+function showMsg(text, ok) {
+  const el = $('msg');
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+  el.textContent = text;
+  if (ok) setTimeout(() => { if (el.textContent === text) el.className = 'msg'; }, 6000);
+}
+function clearMsg() { $('msg').className = 'msg'; $('msg').textContent = ''; }
+
+function b64(str) {
+  // 支持中文字符的 base64
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+function authHeader() {
+  const p = sessionStorage.getItem('llpwd') || '';
+  return 'Basic ' + b64('admin:' + p);
+}
+async function apiFetch(path, opts) {
+  opts = opts || {};
+  const headers = Object.assign({ 'Authorization': authHeader() }, opts.headers || {});
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  const r = await fetch(path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: 'no-store' });
+  let j = null;
+  try { j = await r.json(); } catch (e) { j = { ok: false, error: 'HTTP ' + r.status }; }
+  if (r.status === 401) { doLogout(true); throw new Error('管理密码错误或会话失效'); }
+  if (!j.ok) throw new Error(j.error || ('请求失败 HTTP ' + r.status));
+  return j;
+}
+
+function setAuthenticated(on) {
+  $('login-box').classList.toggle('hidden', on);
+  $('cfg-wrap').classList.toggle('hidden', !on);
+  $('btn-logout').classList.toggle('hidden', !on);
+  $('who').textContent = on ? '已解锁（admin）' : '未登录';
+}
+function doLogout(silent) {
+  sessionStorage.removeItem('llpwd');
+  setAuthenticated(false);
+  if (!silent) clearMsg();
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tabpane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+}
+
+function renderLan() {
+  const l = cfg.lan, d = cfg.dhcp;
+  $('lan-mac').textContent = l.mac || '-';
+  $('lan-current').textContent = l.address + '/' + l.prefix + '（' + l.netmask + '）';
+  $('lan-net-bcast').textContent = l.network + ' / ' + l.broadcast;
+  $('lan-wan-gw').textContent = l.wan_gateway || '-';
+  $('lan-address').value = l.address;
+  $('lan-netmask').value = l.netmask;
+  $('dhcp-lan-info').textContent = l.address + '/' + l.prefix + '（' + l.network + '/' + l.prefix + '）';
+  $('dhcp-current').textContent = (d.start || '-') + ' – ' + (d.end || '-') + '，租期 ' + d.lease_hours + ' 小时（' + (d.lease_raw || '-') + '）';
+  $('dhcp-start').value = d.start || '';
+  $('dhcp-end').value = d.end || '';
+  $('dhcp-lease').value = d.lease_hours;
+}
+
+function pfMarkDirty(v) {
+  pfDirty = v;
+  $('pf-dirty').textContent = v ? '● 有未保存的修改' : '';
+  $('pf-dirty').style.color = v ? '#b3261e' : '';
+}
+function renderPf() {
+  const body = $('pf-body');
+  if (!pfRules.length) {
+    body.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;padding:18px">没有端口转发规则</td></tr>';
+    return;
+  }
+  body.innerHTML = pfRules.map((r, i) =>
+    '<tr>' +
+      '<td>' + esc(r.name || '未命名') + '</td>' +
+      '<td>' + esc((r.proto || 'tcp').toUpperCase()) + '</td>' +
+      '<td class="pf-match">From <b>WAN</b> 端口 <span class="mono">' + esc(r.wan_port) + '</span></td>' +
+      '<td class="pf-to">Forward to <b>LAN</b> <span class="mono">' + esc(r.lan_ip) + '</span> 端口 <span class="mono">' + esc(r.lan_port) + '</span></td>' +
+      '<td><input type="checkbox" ' + (r.enabled ? 'checked' : '') + ' onchange="togglePf(' + i + ', this.checked)"></td>' +
+      '<td><button class="btn primary small" onclick="editPf(' + i + ')">编辑</button> ' +
+      '<button class="btn danger small" onclick="deletePf(' + i + ')">删除</button></td>' +
+    '</tr>').join('');
+}
+function togglePf(i, v) { pfRules[i].enabled = !!v; pfMarkDirty(true); 
+  // 保持与表格一致，不需要重绘
+}
+function deletePf(i) {
+  if (!confirm('删除规则「' + (pfRules[i].name || '未命名') + '」？')) return;
+  pfRules.splice(i, 1); pfMarkDirty(true); renderPf();
+}
+function openPfEditor(idx) {
+  pfEditing = idx;
+  const r = (idx >= 0 && idx < pfRules.length) ? pfRules[idx] : { name: '', proto: 'tcp', wan_port: '', lan_ip: '', lan_port: '', enabled: true };
+  $('pf-editor-title').textContent = idx >= 0 ? '编辑规则' : '添加规则';
+  $('pf-name').value = r.name || '';
+  $('pf-proto').value = r.proto || 'tcp';
+  $('pf-wan').value = r.wan_port || '';
+  $('pf-ip').value = r.lan_ip || '';
+  $('pf-lan').value = r.lan_port || '';
+  $('pf-enabled').checked = r.enabled !== false;
+  $('pf-editor').classList.remove('hidden');
+  $('pf-name').focus();
+}
+function editPf(i) { openPfEditor(i); }
+function closePfEditor() { $('pf-editor').classList.add('hidden'); pfEditing = null; }
+function submitPfEditor() {
+  const r = {
+    name: $('pf-name').value.trim(),
+    proto: $('pf-proto').value,
+    wan_port: parseInt($('pf-wan').value, 10),
+    lan_ip: $('pf-ip').value.trim(),
+    lan_port: parseInt($('pf-lan').value, 10),
+    enabled: $('pf-enabled').checked
+  };
+  if (!r.name) { alert('请填写规则名称'); return; }
+  if (!r.wan_port || r.wan_port < 1 || r.wan_port > 65535) { alert('WAN 端口需在 1–65535'); return; }
+  if (!r.lan_ip) { alert('请填写 LAN 目标 IP'); return; }
+  if (!r.lan_port || r.lan_port < 1 || r.lan_port > 65535) { alert('LAN 端口需在 1–65535'); return; }
+  if (pfEditing >= 0) {
+    r.id = pfRules[pfEditing].id;
+    pfRules[pfEditing] = r;
+  } else {
+    pfRules.push(r);
+  }
+  pfMarkDirty(true);
+  closePfEditor();
+  renderPf();
+}
+
+async function loadConfig() {
+  const j = await apiFetch('/api/config');
+  cfg = j.config;
+  pfRules = (cfg.portforwards || []).map(x => Object.assign({}, x));
+  pfDirty = false; pfMarkDirty(false);
+  renderLan();
+  renderPf();
+  closePfEditor();
+  setAuthenticated(true);
+}
+
+async function login() {
+  const pwd = $('login-pwd').value;
+  if (!pwd) { showMsg('请输入管理密码', false); return; }
+  sessionStorage.setItem('llpwd', pwd);
+  try {
+    await loadConfig();
+    clearMsg();
+  } catch (e) {
+    sessionStorage.removeItem('llpwd');
+    setAuthenticated(false);
+    showMsg(e.message || '解锁失败', false);
+  }
+  $('login-pwd').value = '';
+}
+
+async function saveLan() {
+  const body = { address: $('lan-address').value.trim(), netmask: $('lan-netmask').value.trim() };
+  if (!confirm('确认修改 LAN 地址并应用？\n将短暂重启 dnsmasq 与 v2rayA，LAN 客户端需要重新获取地址。')) return;
+  $('btn-lan-save').disabled = true;
+  try {
+    const j = await apiFetch('/api/lan', { method: 'POST', body });
+    cfg = j.config; renderLan();
+    showMsg('LAN 已更新：' + cfg.lan.address + '/' + cfg.lan.prefix + (j.warnings && j.warnings.length ? '\n' + j.warnings.join('\n') : ''), true);
+  } catch (e) {
+    showMsg('LAN 修改失败：' + e.message, false);
+  } finally { $('btn-lan-save').disabled = false; }
+}
+async function saveDhcp() {
+  const body = { start: $('dhcp-start').value.trim(), end: $('dhcp-end').value.trim(), lease_hours: Number($('dhcp-lease').value) };
+  $('btn-dhcp-save').disabled = true;
+  try {
+    const j = await apiFetch('/api/dhcp', { method: 'POST', body });
+    cfg = j.config; renderLan();
+    showMsg('DHCP 已更新：' + cfg.dhcp.start + ' – ' + cfg.dhcp.end + '，租期 ' + cfg.dhcp.lease_hours + ' 小时' + (j.warnings && j.warnings.length ? '\n' + j.warnings.join('\n') : ''), true);
+  } catch (e) {
+    showMsg('DHCP 修改失败：' + e.message, false);
+  } finally { $('btn-dhcp-save').disabled = false; }
+}
+async function savePf() {
+  const body = { rules: pfRules };
+  $('btn-pf-save').disabled = true;
+  try {
+    const j = await apiFetch('/api/portforwards', { method: 'POST', body });
+    cfg = j.config;
+    pfRules = (cfg.portforwards || []).map(x => Object.assign({}, x));
+    pfMarkDirty(false);
+    renderPf();
+    showMsg('端口转发已保存并应用（共 ' + pfRules.length + ' 条规则）' + (j.warnings && j.warnings.length ? '\n' + j.warnings.join('\n') : ''), true);
+  } catch (e) {
+    showMsg('端口转发保存失败：' + e.message, false);
+  } finally { $('btn-pf-save').disabled = false; }
+}
+function resetPf() {
+  if (pfDirty && !confirm('放弃未保存的修改？')) return;
+  pfRules = (cfg.portforwards || []).map(x => Object.assign({}, x));
+  pfMarkDirty(false); closePfEditor(); renderPf();
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  $('btn-login').addEventListener('click', login);
+  $('login-pwd').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  $('btn-logout').addEventListener('click', () => doLogout());
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  $('btn-lan-save').addEventListener('click', saveLan);
+  $('btn-dhcp-save').addEventListener('click', saveDhcp);
+  $('btn-pf-add').addEventListener('click', () => openPfEditor(-1));
+  $('btn-pf-save').addEventListener('click', savePf);
+  $('btn-pf-reset').addEventListener('click', resetPf);
+  $('btn-pf-cancel').addEventListener('click', closePfEditor);
+  $('btn-pf-ok').addEventListener('click', submitPfEditor);
+
+  if (sessionStorage.getItem('llpwd')) {
+    try { await loadConfig(); return; } catch (e) { sessionStorage.removeItem('llpwd'); }
+  }
+  setAuthenticated(false);
+});
+</script>
+</body>
+</html>

@@ -20,6 +20,8 @@
 - `/etc/NetworkManager/system-connections/{lan-bridge,lan-port-end0}.nmconnection`
 - `/etc/NetworkManager/conf.d/99-unmanaged-wlan0.conf`
 - `/etc/v2raya`（config.json、v2raya.db/-wal/-shm、数据软链；**含订阅与节点配置**）
+- `/etc/luci-lite`（管理密码、端口转发规则 JSON；**含凭据**）
+- `/etc/nftables.d`（端口转发 nft 规则文件）
 
 > 备份包含 WiFi 密码、v2rayA 订阅/节点配置等敏感内容：产物权限 `600`、放在板子 `/root/router-backups/`，**禁止提交到 Git 仓库或外传**。仓库内只保留脚本与脱敏模板。
 
@@ -46,6 +48,7 @@ sudo /usr/local/sbin/router-restore-config.sh <backup.tar.gz> --apply
 - SHA-256：`703fce3505094cecd9da15f932e2582135523d8b68863b40f8f6c37655631c69`
 - 条目：25 个（含目录）；同目录下有 `.sha256` 与 `.list`
 - 另：服务精简前的 systemd 链接备份 `/root/router-backup/systemd-links-before-trim-1449.tar.gz`
+- 增补（2026-12-22 15:51，纳入 `/etc/luci-lite` 与 `/etc/nftables.d` 后）：`/root/router-backups/router-config-20261222-155113.tar.gz`，sha256 `3e66d3af81519b44d53dc791af7b0ba1383ac290d1e9cc74ac294da5effc3386`，30 条目
 
 ## 恢复演练
 

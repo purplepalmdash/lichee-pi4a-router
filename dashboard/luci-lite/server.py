@@ -9,27 +9,45 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import glob
+import hmac
+import ipaddress
 import json
 import os
 import platform
 import re
+import shutil
 import socket
 import subprocess
 import sys
 import threading
 import time
+import uuid
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 INDEX_HTML = BASE_DIR / "index.html"
+CONFIG_HTML = BASE_DIR / "config.html"
 
 HOSTAPD_CLI = "/usr/sbin/hostapd_cli"
 V2RAYA_CORE = "/usr/bin/v2raya_core"
 LEASES_FILE = "/var/lib/misc/dnsmasq.leases"
+
+LUCI_CONF_DIR = Path("/etc/luci-lite")
+AUTH_FILE = LUCI_CONF_DIR / "admin_password"
+PF_JSON = LUCI_CONF_DIR / "port-forwards.json"
+PF_NFT = Path("/etc/nftables.d/port-forwards.nft")
+DNSMASQ_CONF = Path("/etc/dnsmasq-lan.conf")
+NFT_BASE_CONF = Path("/etc/nftables.conf")
+NFT_CMD = shutil.which("nft") or "/usr/sbin/nft"
+SERVICE_CMD = shutil.which("service") or "/usr/sbin/service"
+NMCLI_CMD = shutil.which("nmcli") or "/usr/bin/nmcli"
+PING_CMD = shutil.which("ping") or "/usr/bin/ping"
+FORBIDDEN_WAN_PORTS = {22, 53, 67, 68, 2017, 2018, 52345, 52353, 20170, 20171, 20172}
 
 IFACE_ROLES = [
     ("end1", "WAN（上游）"),
@@ -305,16 +323,24 @@ def read_neighbors() -> dict:
     return out
 
 
-def read_conntrack():
+def read_conntrack(lan_net_str=None):
     total = 0
     per_ip: dict[str, int] = {}
     try:
+        net = ipaddress.ip_network(lan_net_str, strict=False) if lan_net_str else ipaddress.ip_network("10.171.172.0/24")
+    except Exception:
+        net = ipaddress.ip_network("10.171.172.0/24")
+    try:
         with open("/proc/net/nf_conntrack", "r", encoding="utf-8", errors="replace") as f:
             for line in f:
-                if "src=10.171.172." not in line:
-                    continue
-                m = re.search(r"src=(10\.171\.172\.\d+)", line)
+                m = re.search(r"\bsrc=(\d{1,3}(?:\.\d{1,3}){3})\b", line)
                 if not m:
+                    continue
+                try:
+                    ip_obj = ipaddress.ip_address(m.group(1))
+                except Exception:
+                    continue
+                if ip_obj not in net:
                     continue
                 ip = m.group(1)
                 per_ip[ip] = per_ip.get(ip, 0) + 1
@@ -577,8 +603,15 @@ class Sampler(threading.Thread):
             neighbors = read_neighbors()
             wifi = collect_wifi(leases)
             addrs, gw = read_ip_info()
-            conn_total, conn_per_ip = read_conntrack()
-            if self.tick_n == 1 or self.tick_n % 15 == 1:
+            lan_net = None
+            br0_addr = addrs.get("br0", "")
+            try:
+                if br0_addr:
+                    lan_net = str(ipaddress.ip_interface(br0_addr).network)
+            except Exception:
+                lan_net = None
+            conn_total, conn_per_ip = read_conntrack(lan_net)
+            if self.tick_n == 3 or self.tick_n % 15 == 0:
                 pings = ping_clients(leases)
             else:
                 pings = self.slow_cache.get("pings", {})
@@ -643,6 +676,399 @@ class Sampler(threading.Thread):
 
 
 # --------------------------------------------------------------------------- #
+# 配置管理（LAN / DHCP / 端口转发，供 2018 面板“网络设置”使用）
+# --------------------------------------------------------------------------- #
+def atomic_write(path: Path, text: str, mode: int = 0o644):
+    tmp = path.with_name(path.name + ".luci-tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+
+
+def prefix_from_mask(mask) -> int:
+    s = str(mask).strip().lstrip("/")
+    if s.isdigit():
+        p = int(s)
+    else:
+        p = ipaddress.IPv4Network("0.0.0.0/" + s).prefixlen
+    if not 8 <= p <= 30:
+        raise ValueError("子网掩码前缀需在 /8 到 /30 之间")
+    return p
+
+
+def mask_from_prefix(prefix: int) -> str:
+    return str(ipaddress.IPv4Network("0.0.0.0/%d" % prefix).netmask)
+
+
+def iface_ipv4(name: str):
+    out = run_cmd(["ip", "-j", "-4", "addr", "show", "dev", name])
+    try:
+        arr = json.loads(out)
+        for link in arr:
+            if link.get("ifname") == name:
+                for a in link.get("addr_info", []):
+                    if a.get("family") == "inet":
+                        return a.get("local"), int(a.get("prefixlen"))
+    except Exception:
+        pass
+    return None, None
+
+
+def read_dnsmasq_conf():
+    text = DNSMASQ_CONF.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"^dhcp-range=([^,\s]+),([^,\s]+),([^,\s]+),([^\s#]+)", text, re.M)
+    start = m.group(1) if m else ""
+    end = m.group(2) if m else ""
+    netmask = m.group(3) if m else ""
+    lease_raw = m.group(4) if m else ""
+    mr = re.search(r"^dhcp-option=option:router,([^\s#]+)", text, re.M)
+    router = mr.group(1).strip() if mr else ""
+    return {"text": text, "start": start, "end": end, "netmask": netmask, "lease_raw": lease_raw, "router": router}
+
+
+def lease_to_hours(raw: str):
+    s = (raw or "").strip().lower()
+    m = re.match(r"^(\d+(?:\.\d+)?)([smhdw]?)$", s)
+    if not m:
+        return None
+    v = float(m.group(1))
+    factor = {"": 1.0 / 3600, "s": 1.0 / 3600, "m": 1.0 / 60, "h": 1.0, "d": 24.0, "w": 168.0}[m.group(2)]
+    h = round(v * factor, 2)
+    return int(h) if h == int(h) else h
+
+
+def read_pf_rules():
+    try:
+        data = json.loads(PF_JSON.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def pf_protos(proto: str):
+    return ["tcp", "udp"] if proto == "both" else [proto]
+
+
+def render_pf_nft(rules: list[dict]) -> str:
+    lines = [
+        "#!/usr/sbin/nft -f",
+        "# 端口转发规则（由 2018 状态面板维护，请勿手工编辑）",
+        "table ip port_forward",
+        "delete table ip port_forward",
+        "table ip port_forward {",
+        "    chain prerouting {",
+        "        type nat hook prerouting priority dstnat; policy accept;",
+    ]
+    for r in rules:
+        if not r.get("enabled"):
+            continue
+        name = re.sub(r"[^A-Za-z0-9 _.-]", "", str(r.get("name", "rule")))[:32] or "rule"
+        for proto in pf_protos(r["proto"]):
+            lines.append(
+                '        iifname "end1" %s dport %d dnat ip to %s:%d comment "%s"'
+                % (proto, int(r["wan_port"]), r["lan_ip"], int(r["lan_port"]), name)
+            )
+    lines += ["    }", "}", ""]
+    return "\n".join(lines)
+
+
+def validate_pf_rules(rules, lan_net, lan_gateway):
+    if not isinstance(rules, list):
+        raise ValueError("规则格式错误")
+    if len(rules) > 50:
+        raise ValueError("端口转发规则过多（上限 50 条）")
+    out = []
+    seen = {}
+    for i, r in enumerate(rules):
+        if not isinstance(r, dict):
+            raise ValueError("规则格式错误")
+        name = str(r.get("name", "")).strip() or ("rule-%d" % (i + 1))
+        if not re.fullmatch(r"[A-Za-z0-9 _.\-]{1,32}", name):
+            raise ValueError("规则名称只能包含字母/数字/空格/下划线/点/短横线，最长 32 字符")
+        proto = str(r.get("proto", "tcp")).lower()
+        if proto not in ("tcp", "udp", "both"):
+            raise ValueError("协议必须是 tcp / udp / both")
+        try:
+            wan_port = int(r.get("wan_port"))
+            lan_port = int(r.get("lan_port"))
+        except Exception:
+            raise ValueError("端口必须是整数")
+        if not (1 <= wan_port <= 65535) or not (1 <= lan_port <= 65535):
+            raise ValueError("端口范围必须是 1–65535")
+        if wan_port in FORBIDDEN_WAN_PORTS:
+            raise ValueError("WAN 端口 %d 为板子保留端口（管理/面板/代理/DNS），禁止映射" % wan_port)
+        try:
+            lan_ip = ipaddress.IPv4Address(str(r.get("lan_ip", "")).strip())
+        except Exception:
+            raise ValueError("LAN 目标 IP 不是合法 IPv4 地址")
+        if lan_ip not in lan_net or lan_ip in (lan_net.network_address, lan_net.broadcast_address):
+            raise ValueError("LAN 目标 IP %s 不在 LAN 子网 %s 内" % (lan_ip, lan_net))
+        if str(lan_ip) == str(lan_gateway):
+            raise ValueError("不能转发到板子自身的 LAN 网关地址 %s" % lan_ip)
+        enabled = bool(r.get("enabled", True))
+        if enabled:
+            for p in pf_protos(proto):
+                key = (p, wan_port)
+                if key in seen:
+                    raise ValueError("WAN %s/%d 已被规则「%s」占用" % (p, wan_port, seen[key]))
+                seen[key] = name
+        rid = str(r.get("id") or uuid.uuid4().hex[:8])
+        out.append({
+            "id": rid, "name": name, "proto": proto,
+            "wan_port": wan_port, "lan_ip": str(lan_ip), "lan_port": lan_port,
+            "enabled": enabled,
+        })
+    return out
+
+
+def get_config_snapshot():
+    lan_ip, prefix = iface_ipv4("br0")
+    if not lan_ip:
+        raise RuntimeError("无法读取 br0 的 IPv4 地址")
+    iface = ipaddress.ip_interface("%s/%d" % (lan_ip, prefix))
+    net = iface.network
+    ds = read_dnsmasq_conf()
+    lease_hours = lease_to_hours(ds["lease_raw"])
+    gw = ""
+    rt = run_cmd(["ip", "route", "show", "default"])
+    m = re.search(r"\bvia\s+(\S+)", rt)
+    if m:
+        gw = m.group(1)
+    return {
+        "lan": {
+            "iface": "br0", "address": str(iface.ip), "prefix": prefix,
+            "netmask": mask_from_prefix(prefix), "network": str(net.network_address),
+            "broadcast": str(net.broadcast_address),
+            "mac": read_text("/sys/class/net/br0/address", ""),
+            "wan_gateway": gw,
+        },
+        "dhcp": {
+            "start": ds["start"], "end": ds["end"],
+            "lease_hours": lease_hours if lease_hours is not None else 12,
+            "lease_raw": ds["lease_raw"],
+            "router": ds["router"] or str(iface.ip),
+        },
+        "portforwards": read_pf_rules(),
+    }
+
+
+def attach_wlan0_to_bridge():
+    """nmcli 重新激活 lan-bridge 后 wlan0 可能被移出网桥；恢复其桥接成员关系。"""
+    if Path("/sys/class/net/wlan0").exists():
+        r = subprocess.run(["ip", "link", "set", "wlan0", "master", "br0"],
+                           capture_output=True, text=True, timeout=5)
+        return r.returncode == 0 or "already" in (r.stderr + r.stdout).lower()
+    return True
+
+
+def apply_dhcp_config(data):
+    cur = get_config_snapshot()
+    lan = cur["lan"]
+    net = ipaddress.ip_network("%s/%d" % (lan["address"], lan["prefix"]), strict=False)
+
+    def check_addr(ip_s, label):
+        try:
+            a = ipaddress.IPv4Address(str(ip_s).strip())
+        except Exception:
+            raise ValueError("%s 不是合法 IPv4 地址" % label)
+        if a not in net:
+            raise ValueError("%s %s 不在 LAN 子网 %s 内" % (label, a, net))
+        if a in (net.network_address, net.broadcast_address):
+            raise ValueError("%s 不能是网络地址或广播地址" % label)
+        if str(a) == lan["address"]:
+            raise ValueError("%s 不能与 LAN 网关地址相同" % label)
+        return a
+
+    start = check_addr(data.get("start", ""), "DHCP 起始地址")
+    end = check_addr(data.get("end", ""), "DHCP 结束地址")
+    if int(start) > int(end):
+        raise ValueError("DHCP 起始地址不能大于结束地址")
+    try:
+        hours_f = float(data.get("lease_hours"))
+    except Exception:
+        raise ValueError("租期必须是数字（小时）")
+    if hours_f != int(hours_f) or not (1 <= hours_f <= 8760):
+        raise ValueError("租期必须为 1–8760 的整数小时")
+    lease_raw = "%dh" % int(hours_f)
+
+    text = DNSMASQ_CONF.read_text(encoding="utf-8", errors="replace")
+    new_text, n1 = re.subn(
+        r"^dhcp-range=.*$",
+        "dhcp-range=%s,%s,%s,%s" % (start, end, lan["netmask"], lease_raw),
+        text, flags=re.M,
+    )
+    new_text2, n2 = re.subn(
+        r"^dhcp-option=option:router,.*$",
+        "dhcp-option=option:router,%s" % lan["address"],
+        new_text, flags=re.M,
+    )
+    if n1 == 0 or n2 == 0:
+        raise RuntimeError("DNSMasq 配置缺少 dhcp-range 或 router 配置行")
+    if new_text2 == text:
+        return cur, ["配置未变化，未重启服务"]
+    atomic_write(DNSMASQ_CONF, new_text2, 0o644)
+    r = subprocess.run([SERVICE_CMD, "dnsmasq-lan", "restart"], capture_output=True, text=True, timeout=15)
+    if r.returncode != 0:
+        raise RuntimeError("dnsmasq-lan 重启失败: " + (r.stderr or r.stdout).strip()[:200])
+    return get_config_snapshot(), []
+
+
+def apply_pf_rules(rules):
+    snap = get_config_snapshot()
+    lan = snap["lan"]
+    net = ipaddress.ip_network("%s/%d" % (lan["address"], lan["prefix"]), strict=False)
+    clean = validate_pf_rules(rules, net, lan["address"])
+    nft_text = render_pf_nft(clean)
+    PF_NFT.parent.mkdir(parents=True, exist_ok=True)
+    tmp = PF_NFT.with_name(PF_NFT.name + ".luci-tmp")
+    tmp.write_text(nft_text, encoding="utf-8")
+    chk = subprocess.run([NFT_CMD, "-c", "-f", str(tmp)], capture_output=True, text=True, timeout=5)
+    if chk.returncode != 0:
+        tmp.unlink(missing_ok=True)
+        raise ValueError("nft 规则校验失败: " + (chk.stderr or chk.stdout).strip()[:200])
+    os.replace(tmp, PF_NFT)
+    os.chmod(PF_NFT, 0o644)
+    r = subprocess.run([NFT_CMD, "-f", str(PF_NFT)], capture_output=True, text=True, timeout=5)
+    if r.returncode != 0:
+        raise RuntimeError("nft 加载失败: " + (r.stderr or r.stdout).strip()[:200])
+    LUCI_CONF_DIR.mkdir(parents=True, exist_ok=True)
+    atomic_write(PF_JSON, json.dumps(clean, ensure_ascii=False, indent=2) + "\n", 0o644)
+    return clean
+
+
+def apply_lan_config(data):
+    new_ip = str(data.get("address", "")).strip()
+    mask = str(data.get("netmask", "")).strip() or "255.255.255.0"
+    if not new_ip:
+        raise ValueError("缺少 LAN IPv4 地址")
+    try:
+        prefix = prefix_from_mask(mask)
+        iface = ipaddress.IPv4Interface("%s/%d" % (new_ip, prefix))
+    except Exception as e:
+        raise ValueError("LAN 地址或子网掩码不合法: %s" % e)
+    new_net = iface.network
+    if iface.ip in (new_net.network_address, new_net.broadcast_address):
+        raise ValueError("LAN 地址不能是网络地址或广播地址")
+    wan_ip, wan_prefix = iface_ipv4("end1")
+    if wan_ip and wan_prefix:
+        wan_net = ipaddress.ip_network("%s/%d" % (wan_ip, wan_prefix), strict=False)
+        if new_net.overlaps(wan_net):
+            raise ValueError("LAN 子网 %s 与 WAN 子网 %s 重叠" % (new_net, wan_net))
+
+    old = get_config_snapshot()
+    old_lan = old["lan"]
+    old_net = ipaddress.ip_network("%s/%d" % (old_lan["address"], old_lan["prefix"]), strict=False)
+    new_lan = "%s/%d" % (iface.ip, prefix)
+    if new_lan == "%s/%d" % (old_lan["address"], old_lan["prefix"]):
+        return old, ["LAN 配置未变化，未重载网络"]
+
+    old_ds = read_dnsmasq_conf()
+    text = old_ds["text"]
+    lease_raw = old_ds["lease_raw"] or "12h"
+    gw_int = int(iface.ip)
+    base = int(new_net.network_address)
+    top = int(new_net.broadcast_address) - 1
+
+    def shifted(addr_s):
+        try:
+            off = int(ipaddress.IPv4Address(addr_s)) - int(old_net.network_address)
+            return base + off
+        except Exception:
+            return None
+
+    s_int, e_int = shifted(old_ds["start"]), shifted(old_ds["end"])
+
+    def valid_range(s, e):
+        return (s is not None and e is not None and base + 1 <= s <= e <= top
+                and not (s <= gw_int <= e))
+
+    if not valid_range(s_int, e_int):
+        # 回退：给网关一侧分配默认范围
+        if gw_int - base - 1 >= 2:
+            s_int, e_int = base + 1, gw_int - 1
+        elif top - gw_int >= 2:
+            s_int, e_int = gw_int + 1, top
+        else:
+            raise ValueError("新子网可用地址不足，无法安排 DHCP 范围")
+    new_start = str(ipaddress.IPv4Address(s_int))
+    new_end = str(ipaddress.IPv4Address(e_int))
+    new_netmask = mask_from_prefix(prefix)
+
+    new_ds, n1 = re.subn(
+        r"^dhcp-range=.*$",
+        "dhcp-range=%s,%s,%s,%s" % (new_start, new_end, new_netmask, lease_raw),
+        text, flags=re.M,
+    )
+    new_ds, n2 = re.subn(
+        r"^dhcp-option=option:router,.*$",
+        "dhcp-option=option:router,%s" % iface.ip,
+        new_ds, flags=re.M,
+    )
+    if n1 == 0 or n2 == 0:
+        raise RuntimeError("DNSMasq 配置缺少 dhcp-range 或 router 配置行")
+
+    # 准备并校验新的 nftables.conf（masquerade 使用新 LAN 网段）
+    nft_old = NFT_BASE_CONF.read_text(encoding="utf-8", errors="replace")
+    nft_new, nn = re.subn(
+        r"(ip saddr )\S+( masquerade)",
+        r"\g<1>%s\g<2>" % new_net.with_prefixlen,
+        nft_old,
+    )
+    if nn == 0:
+        raise RuntimeError("未在 /etc/nftables.conf 找到 masquerade 规则")
+    tmp_nft = NFT_BASE_CONF.with_name("nftables.conf.luci-tmp")
+    tmp_nft.write_text(nft_new, encoding="utf-8")
+    chk = subprocess.run([NFT_CMD, "-c", "-f", str(tmp_nft)], capture_output=True, text=True, timeout=5)
+    if chk.returncode != 0:
+        tmp_nft.unlink(missing_ok=True)
+        raise ValueError("新 nftables 配置校验失败: " + (chk.stderr or chk.stdout).strip()[:200])
+
+    warnings = []
+    # 1) NetworkManager: 修改 lan-bridge 地址并应用
+    r = subprocess.run([NMCLI_CMD, "connection", "modify", "lan-bridge", "ipv4.addresses", new_lan],
+                       capture_output=True, text=True, timeout=10)
+    if r.returncode != 0:
+        tmp_nft.unlink(missing_ok=True)
+        raise RuntimeError("nmcli 修改 lan-bridge 失败: " + (r.stderr or r.stdout).strip()[:200])
+    r = subprocess.run([NMCLI_CMD, "connection", "up", "lan-bridge"], capture_output=True, text=True, timeout=25)
+    if r.returncode != 0:
+        # 回滚 NM 地址
+        subprocess.run([NMCLI_CMD, "connection", "modify", "lan-bridge", "ipv4.addresses",
+                        "%s/%d" % (old_lan["address"], old_lan["prefix"])], capture_output=True, text=True, timeout=10)
+        subprocess.run([NMCLI_CMD, "connection", "up", "lan-bridge"], capture_output=True, text=True, timeout=25)
+        attach_wlan0_to_bridge()
+        tmp_nft.unlink(missing_ok=True)
+        raise RuntimeError("nmcli 应用 lan-bridge 失败: " + (r.stderr or r.stdout).strip()[:200])
+    if not attach_wlan0_to_bridge():
+        warnings.append("wlan0 重新加入 br0 失败，请检查无线桥接（ip link set wlan0 master br0）")
+
+    # 2) 写入 DNSMasq 配置并应用 nftables
+    try:
+        atomic_write(DNSMASQ_CONF, new_ds, 0o644)
+        os.replace(tmp_nft, NFT_BASE_CONF)
+        r = subprocess.run([NFT_CMD, "-f", str(NFT_BASE_CONF)], capture_output=True, text=True, timeout=5)
+        if r.returncode != 0:
+            warnings.append("nftables 重载失败: " + (r.stderr or r.stdout).strip()[:160])
+        for svc in ("dnsmasq-lan", "v2raya"):
+            sr = subprocess.run([SERVICE_CMD, svc, "restart"], capture_output=True, text=True, timeout=20)
+            if sr.returncode != 0:
+                warnings.append("%s 重启失败: %s" % (svc, (sr.stderr or sr.stdout).strip()[:120]))
+    except Exception as e:
+        raise RuntimeError("LAN 配置写入/服务重载失败: %r" % e)
+
+    # 3) 检查端口转发规则是否还落在新子网
+    for pf in read_pf_rules():
+        try:
+            ip_obj = ipaddress.IPv4Address(pf.get("lan_ip", ""))
+            if ip_obj not in new_net:
+                warnings.append("端口转发规则「%s」目标 %s 不在新 LAN 子网内，请更新" % (pf.get("name"), ip_obj))
+        except Exception:
+            pass
+    warnings.append("LAN/WiFi 客户端需要重新获取地址；面板在旧 LAN 地址上的访问会失效（WAN 侧 192.168.1.80 不变）")
+    return get_config_snapshot(), warnings
+
+
+# --------------------------------------------------------------------------- #
 # HTTP
 # --------------------------------------------------------------------------- #
 class Handler(BaseHTTPRequestHandler):
@@ -662,6 +1088,29 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             pass
 
+    def send_json(self, code, obj):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_bytes(code, "application/json; charset=utf-8", body)
+
+    def auth_ok(self):
+        try:
+            pwd = AUTH_FILE.read_text(encoding="utf-8").strip()
+        except Exception:
+            pwd = ""
+        if not pwd:
+            return False
+        hdr = self.headers.get("Authorization", "")
+        if not hdr.startswith("Basic "):
+            return False
+        try:
+            raw = base64.b64decode(hdr[6:]).decode("utf-8", "replace")
+            user, sep, pw = raw.partition(":")
+            if not sep:
+                return False
+            return user in ("admin", "root") and hmac.compare_digest(pw, pwd)
+        except Exception:
+            return False
+
     def do_GET(self):
         path = self.path.split("?", 1)[0]
         if path in ("/", "/index.html"):
@@ -670,15 +1119,62 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 html = b"<h1>index.html missing</h1>"
             self.send_bytes(200, "text/html; charset=utf-8", html)
+        elif path in ("/config", "/config.html"):
+            try:
+                html = CONFIG_HTML.read_bytes()
+            except Exception:
+                html = b"<h1>config.html missing</h1>"
+            self.send_bytes(200, "text/html; charset=utf-8", html)
         elif path == "/api/status":
             with STATE_LOCK:
                 snap = copy.deepcopy(STATE)
             body = json.dumps(snap, ensure_ascii=False).encode("utf-8")
             self.send_bytes(200, "application/json; charset=utf-8", body)
+        elif path == "/api/config":
+            if not self.auth_ok():
+                self.send_json(401, {"ok": False, "error": "需要管理密码"})
+                return
+            try:
+                self.send_json(200, {"ok": True, "config": get_config_snapshot()})
+            except Exception as e:
+                self.send_json(500, {"ok": False, "error": str(e)})
         elif path == "/favicon.ico":
             self.send_bytes(204, "image/x-icon", b"")
         else:
             self.send_bytes(404, "text/plain; charset=utf-8", b"not found")
+
+    def do_POST(self):
+        path = self.path.split("?", 1)[0]
+        if not self.auth_ok():
+            self.send_json(401, {"ok": False, "error": "需要管理密码"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0") or 0)
+            if length <= 0 or length > 65536:
+                self.send_json(400, {"ok": False, "error": "请求体为空或过大"})
+                return
+            data = json.loads(self.rfile.read(length).decode("utf-8"))
+        except Exception as e:
+            self.send_json(400, {"ok": False, "error": "JSON 解析失败: %s" % e})
+            return
+
+        try:
+            if path == "/api/dhcp":
+                cfg, warnings = apply_dhcp_config(data)
+                self.send_json(200, {"ok": True, "config": cfg, "warnings": warnings})
+            elif path == "/api/lan":
+                cfg, warnings = apply_lan_config(data)
+                self.send_json(200, {"ok": True, "config": cfg, "warnings": warnings})
+            elif path == "/api/portforwards":
+                rules = data.get("rules", [])
+                clean = apply_pf_rules(rules)
+                self.send_json(200, {"ok": True, "config": get_config_snapshot(), "rules": clean, "warnings": []})
+            else:
+                self.send_json(404, {"ok": False, "error": "未知接口"})
+        except ValueError as e:
+            self.send_json(400, {"ok": False, "error": str(e)})
+        except Exception as e:
+            self.send_json(500, {"ok": False, "error": str(e)})
 
 
 def main():

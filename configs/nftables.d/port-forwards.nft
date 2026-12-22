@@ -1,0 +1,9 @@
+#!/usr/sbin/nft -f
+# 端口转发规则（由 2018 状态面板 / #0020 生成，请勿手工编辑）
+table ip port_forward
+delete table ip port_forward
+table ip port_forward {
+    chain prerouting {
+        type nat hook prerouting priority dstnat; policy accept;
+    }
+}

@@ -26,6 +26,8 @@ FILES=(
   etc/NetworkManager/system-connections/lan-port-end0.nmconnection
   etc/NetworkManager/conf.d/99-unmanaged-wlan0.conf
   etc/v2raya
+  etc/luci-lite
+  etc/nftables.d
 )
 
 if [ "$(id -u)" -ne 0 ]; then

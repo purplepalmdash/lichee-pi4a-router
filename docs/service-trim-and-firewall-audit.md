@@ -52,7 +52,9 @@ sudo ln -sf /lib/systemd/system/lightdm.service /etc/systemd/system/display-mana
 | input | `iifname "br0" meta mark & 0x000000c0 == 0x00000040 accept` | TPROXY（v2rayA 标记 0x40）保留原端口，必须按 mark 放行；`0x80` 的 DNS 标记也满足该条件 |
 | input | `iifname "end1" icmp type echo-request accept` / `br0` 同 | 排障用 ICMP echo |
 | forward | `ct state established,related accept` | 回程流量 |
+| forward | `ct status dnat accept` | 端口转发（DNAT）后的流量放行（`#0020`） |
 | forward | `iifname "br0" oifname "end1" accept` | LAN → WAN 转发（其余默认 drop） |
+| 独立表 | `table ip port_forward` 的 prerouting DNAT（`/etc/nftables.d/port-forwards.nft`） | 仅 `iifname end1` 的端口转发规则（`#0020`） |
 | postrouting | `oifname "end1" ip saddr 10.171.172.0/24 masquerade` | LAN 出 WAN 做源地址伪装 |
 
 本次核对做的两处收紧：

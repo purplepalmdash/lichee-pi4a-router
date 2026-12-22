@@ -47,4 +47,8 @@
   - 客户端：`lenovo` 在线（ping/邻居）；`Raspberry-Pi-4` 租约仍在但当前断电/不可达（显示离线）；手机租约（未命名设备）当前未连接
 - 服务重启正常；systemd unit 已启用。
 
+## 配置页（`#0020`，`/config`）
+
+状态页顶栏“网络设置”进入 `/config`：提供 **LAN 接口**（IPv4 地址/子网掩码）、**DHCP 服务器**（起始/结束地址、租期小时数）与 **端口转发**（增删改、启停、保存并应用）三个标签页。配置操作需要管理密码（HTTP Basic，用户名 `admin`，密码在板子 `/etc/luci-lite/admin_password`）；只读状态页仍无需密码。详见 [config-management.md](config-management.md)。
+
 > AI生成

@@ -1,0 +1,65 @@
+# 2018 面板：LAN / DHCP / 端口转发配置
+
+> 日期：2026-12-22 · 对应 `#0020` · 页面：`http://192.168.1.80:2018/config`（或状态页顶栏“网络设置”）
+
+## 鉴权
+
+- 只读状态页 `/` 与 `/api/status` 不需要密码。
+- 配置页 `/config` 与 `/api/config`、`POST /api/lan`、`POST /api/dhcp`、`POST /api/portforwards` 需要 HTTP Basic 认证：用户名 `admin`，密码保存在板子 `/etc/luci-lite/admin_password`（root、600）。`[无密码/密码错误 401]`。
+- 前端解锁后密码仅放 `sessionStorage`，退出即清空；每次请求带 `Authorization: Basic ...`。
+
+## 1. 修改 LAN IPv4 地址 / 子网（/config → LAN 接口）
+
+- 表单：`IPv4 地址`、`IPv4 子网掩码`（支持 `255.255.255.0` 或 `24`）。页面同时展示当前 MAC、IPv4/prefix、网络/广播、WAN 网关。
+- 校验：地址合法且非网络/广播地址；前缀 8–30；新 LAN 子网不能与 WAN 子网（192.168.1.0/24）重叠。
+- 应用流程（后端 `apply_lan_config`）：
+  1. `nmcli connection modify lan-bridge ipv4.addresses <new>/<prefix>` + `nmcli connection up lan-bridge`；
+  2. **把 wlan0 重新加回 br0**（`ip link set wlan0 master br0`；NM 未管理 wlan0，`up lan-bridge` 会把它移出桥，已修复）；
+  3. 平移 DHCP 范围：旧起始/结束在新子网内则保留，否则按相对网络地址的主机偏移平移；若与网关冲突则回退到网关另一侧的可用范围；`dhcp-option=option:router` 改为新网关；
+  4. `/etc/nftables.conf` 的 masquerade 源网段改为新 LAN 网段（先 `nft -c -f` 校验再加载）；
+  5. 重启 `dnsmasq-lan` 与 `v2raya`（更新 v2rayA 的 local_ips 集合）。
+- 失败回滚：NM 应用失败时自动恢复旧地址并重新 `up`；前端显示警告（旧 LAN 地址面板访问失效、客户端需重新获取地址、端口转发目标不在新子网时提示更新）。
+- 已实测：`10.171.172.1/24` → `10.171.172.252/24` → 回 `.1`；以及整段切到 `10.171.173.1/24` → 回 `10.171.172.1/24`；期间 br0 地址、DHCP 范围（.173.100–.250）、router 选项、masquerade（10.171.173.0/24）、dnsmasq 监听、v2rayA core、hostapd 与 wlan0 桥接均正确，切回后 lenovo 客户端 204/200 正常。
+
+## 2. 修改 DHCP 起始/结束地址与租期（/config → DHCP 服务器）
+
+- 表单：`起始地址`、`结束地址`、`租期（小时，1–8760 整数）`。
+- 校验：起始/结束在 LAN 子网内、非网关/网络地址/广播地址、起始 ≤ 结束；租期整数小时。
+- 后端 `apply_dhcp_config`：改写 `/etc/dnsmasq-lan.conf` 的 `dhcp-range=<start>,<end>,<netmask>,<H>h`，重启 `dnsmasq-lan`；无变化则跳过重启。
+- 已实测：`12h → 13h → 12h` 正常写入并重启 dnsmasq；非法（起始=网关）返回 400 中文错误。
+
+## 3. 端口转发（/config → 端口转发）
+
+- 页面仿 OpenWrt Port Forwards：规则表（名称、协议、WAN 端口、转发到 LAN IP:端口、启用勾选、编辑/删除），`添加规则` 打开内联编辑器，`保存并应用` 整体提交；支持 TCP/UDP/TCP+UDP、启用/禁用。
+- 持久化：
+  - 规则数据：`/etc/luci-lite/port-forwards.json`
+  - nft 规则文件：`/etc/nftables.d/port-forwards.nft`（表 `ip port_forward`，prerouting DNAT），由 `/etc/nftables.conf` 的 `include "/etc/nftables.d/port-forwards.nft"` 加载；
+  - base `table ip router` 的 forward 链新增 `ct status dnat accept`（已通过 nft 语法校验并加载）。
+- 规则生成示例：`iifname "end1" tcp dport 10022 dnat ip to 10.171.172.217:22 comment "lenovo-ssh"`。
+- 校验：名称 `[A-Za-z0-9 _.-]{1,32}`；端口 1–65535；LAN IP 在 LAN 子网内且非网关；**禁用映射 WAN 保留端口** `22, 53, 67, 68, 2017, 2018, 52345, 52353, 20170-20172`；启用的规则不能端口冲突；每次保存前 `nft -c -f` 预检，失败不改动线上。
+- 已添加并实测的示例规则：`lenovo-ssh`：`tcp 10022 → 10.171.172.217:22`（板子 LAN 侧的 benchmark 机 Lenovo）。
+  - 从家庭局域网主机执行 `ssh -p 10022 test@192.168.1.80` → 返回 `lenovo` 主机名（OpenSSH banner `SSH-2.0-OpenSSH_10.4`），确认 DNAT + forward + 回程正常。
+  - 说明：板子 WAN 位于上级路由器后面，从**互联网**访问还需在上级路由器把该端口转发到 192.168.1.80。
+- 若 LAN 子网/地址修改，后端会提示哪些规则目标不在新子网。
+
+## 文件与代码
+
+| 文件 | 作用 |
+| --- | --- |
+| `dashboard/luci-lite/server.py` | 状态页 + 配置 API + 鉴权 + 配置管理逻辑（`apply_lan_config` / `apply_dhcp_config` / `apply_pf_rules`） |
+| `dashboard/luci-lite/config.html` | 网络设置页面（LAN / DHCP / 端口转发三标签） |
+| `/etc/luci-lite/admin_password` | 管理密码（root 600，不入库） |
+| `/etc/luci-lite/port-forwards.json` | 端口转发规则数据 |
+| `/etc/luci-lite/port-forwards.json` + `/etc/nftables.d/port-forwards.nft` | 同上 + 生成的 nft 规则 |
+| `configs/nftables.conf`、`configs/nftables.d/port-forwards.nft` | 仓库内模板 |
+
+## 验收与安全
+
+- [x] LAN 地址/子网可改并生效，切回正常
+- [x] DHCP 起始/结束/租期可改并生效
+- [x] 端口转发可增删改、启用/禁用，示例 SSH 10022 实测通过
+- [x] 配置接口需管理密码；保留端口禁止映射；nft 预检防止线上破坏
+- [x] 文档更新（本文件、`docs/dashboard.md`、备份脚本纳入 `/etc/luci-lite` 与 `/etc/nftables.d`）
+- 注意：配置页只通过 nftables 白名单对家庭局域网 `end1`/`br0` 的 tcp/2018 开放；管理密码文件为 `600 root`，不要提交到 Git。
+
+> AI生成

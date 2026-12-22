@@ -2,6 +2,15 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.19] - 2026-12-22
+
+### Added
+
+- 2018 面板新增 `/config` 配置页（`#0020`）：LAN IPv4/掩码修改、DHCP 起始/结束地址与租期修改、端口转发增删改/启停/保存并应用；HTTP Basic 管理密码保护（`/etc/luci-lite/admin_password`）。
+- 端口转发实现：`/etc/luci-lite/port-forwards.json` + `/etc/nftables.d/port-forwards.nft`（`table ip port_forward` DNAT）；base `table ip router` forward 链增加 `ct status dnat accept`，`/etc/nftables.conf` include 端口转发文件；保留端口禁止映射。
+- 示例规则 `lenovo-ssh`（tcp 10022 → 10.171.172.217:22），实测 `ssh -p 10022 test@192.168.1.80` 到达 lenovo。
+- 新增 `docs/config-management.md`；修复 nmcli 重激活 lan-bridge 后 wlan0 掉出 br0 的问题；备份脚本纳入 `/etc/luci-lite`、`/etc/nftables.d`。
+
 ## [0.1.18] - 2026-12-22
 
 ### Added

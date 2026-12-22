@@ -50,6 +50,7 @@
 - [x] `#0010` 资源与流量监控 → 2018 状态面板（[docs/dashboard.md](docs/dashboard.md)）
 - [x] `#0011` 配置备份与恢复脚本 → [docs/backup-restore.md](docs/backup-restore.md)
 - [x] `#0019` 部署 2018 端口 LuCI 风格状态面板 → [docs/dashboard.md](docs/dashboard.md)
+- [x] `#0020` 2018 面板：LAN/DHCP/端口转发配置 → [docs/config-management.md](docs/config-management.md)
 
 **退出标准**：默认拒绝的防火墙策略生效；SSH 仅管理口可达；监控能看资源与接口流量；备份可恢复。
 
