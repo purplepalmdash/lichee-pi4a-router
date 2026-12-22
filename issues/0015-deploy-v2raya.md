@@ -24,7 +24,8 @@ milestone: M5 透明代理与智能分流（Passwall 类）
 - 已从官方 release 下载 `installer_debian_riscv64_2.5.18.deb` 并校验 sha256（`b7f2cea9…562e`，与 GitHub API asset digest 一致）。
 - `sudo dpkg -i` 安装成功：`/usr/bin/v2raya`（2.5.18）、`/usr/bin/v2raya_core`（2.5.18，基于 xray-core 26.10.31），`/usr/share/v2raya/{geoip.dat,geosite.dat}` 已就位。
 - 已写入 systemd drop-in 并启用服务，**临时监听 `192.168.1.80:2017`**（HTTP 200）；LAN 就绪后需改为 `10.171.172.1:2017`。
-- 待办：用户首次打开面板注册管理员 → 导入订阅链接 → 设置自动更新间隔与节点分组。
+- 待办：LAN 连通后把面板监听从 `192.168.1.80:2017` 改为 `10.171.172.1:2017`；透明代理与 DNS 分流见 `#0016`。
+- 2026-12-22 用户反馈：已完成管理员注册、订阅与代理组配置；现场确认 `v2raya`（panel 2017）与 `v2raya_core`（`/etc/v2raya/config.js`）均在运行，核心监听 `127.0.0.1:20170/20171/20172` 及 `127.2.0.17:53`。
 - 详见 `docs/v2raya-deploy.md`，模板见 `configs/v2raya.service.d/override.conf`。
 
 > AI生成

@@ -30,8 +30,8 @@
 
 - [x] `#0001` 验证板载网口（end0/end1）驱动与链路能力 → [docs/nic-verification.md](docs/nic-verification.md)
 - [x] `#0002` 确定软路由网络拓扑与地址规划 → [docs/network-plan.md](docs/network-plan.md)
-- [ ] `#0003` 开启 IPv4 转发并配置 nftables NAT
-- [ ] `#0004` 部署 dnsmasq 提供 DHCP 与 DNS
+- [x] `#0003` 开启 IPv4 转发并配置 nftables NAT（veth 模拟客户端验证通过，真实 end0 待复测）
+- [x] `#0004` 部署 dnsmasq 提供 DHCP 与 DNS（veth 模拟客户端验证通过，真实 end0 待复测）
 - [ ] `#0008` 转发吞吐与性能基线测试
 
 **退出标准**：LAN 侧设备经板子可稳定访问外网；重启后配置自动恢复；有吞吐数据支撑。

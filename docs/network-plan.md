@@ -73,4 +73,29 @@ flowchart LR
   - 变更前备份 `/etc`，并准备 5 分钟内自动撤销的机制（`systemd-run --on-active=300 ...`）。
 - 单步回滚：停用 `dnsmasq` / 删除 `br0`/恢复 `end0` 由 NM 管理 / `nft flush ruleset`。
 
+## 实施状态（2026-12-22）
+
+### 已完成
+
+- **网桥**：NetworkManager 连接 `lan-bridge`（`br0`，`10.171.172.1/24`，`ipv4.never-default`）与 `lan-port-end0`（`end0` 桥端口，slave-type bridge）；原 `Wired connection 1`（end0 DHCP）已删除。`end0` 无网线时 `br0` 为 NO-CARRIER，插线后自动 up。
+- **转发**：`/etc/sysctl.d/99-lichee-router.conf` 设置 `net.ipv4.ip_forward=1`，已生效（`/proc/sys/net/ipv4/ip_forward=1`）。
+- **NAT/防火墙**：`/etc/nftables.conf`（模板 `configs/nftables.conf`）加载 `table ip router`：
+  - input 默认 drop，放行 lo/established、DHCP、SSH（end1 与 br0）、LAN 侧 53/67、ICMP
+  - forward 仅 `br0 → end1`
+  - postrouting `10.171.172.0/24 oif end1 masquerade`
+  - `nftables.service` 已 enabled（`sysinit.target.wants`）
+- **DHCP/DNS**：`dnsmasq-lan.service`（`/etc/systemd/system/`，模板 `configs/systemd/dnsmasq-lan.service`）+ `/etc/dnsmasq-lan.conf`（模板 `configs/dnsmasq-lan.conf`）：
+  - 监听 `br0`（`10.171.172.1:53`），DHCP 池 `10.171.172.100–250`，租期 12h
+  - 网关 `10.171.172.1`，下发 DNS `223.5.5.5`、`180.76.76.76`
+- **测试（veth + netns 模拟 LAN 客户端）**：
+  - DHCP：获得 `10.171.172.230/24`，router `10.171.172.1`，DNS `223.5.5.5`、`180.76.76.76`，租期 43200s
+  - DNS：查询 `10.171.172.1:53`（dnsmasq）与 `223.5.5.5:53` 均返回应答
+  - NAT：客户端直查 `223.5.5.5:53` 成功 → 转发 + masquerade 生效
+- 变更前备份：板子 `/root/router-backup/before-0003.txt`。
+
+### 待办
+
+- [ ] 用户接通 `end0` 到树莓派后，做真实 LAN 客户端端到端复测（DHCP/DNS/NAT）。
+- [ ] LAN 连通后：v2rayA 面板监听改到 `10.171.172.1:2017`，再进入 `#0016` 透明代理与 DNS 分流。
+
 > AI生成

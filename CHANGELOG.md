@@ -2,6 +2,14 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.6] - 2026-12-22
+
+### Added
+
+- 实施 M1 基础网络：NetworkManager 创建 `lan-bridge`（br0 10.171.172.1/24）+ `lan-port-end0`；`/etc/sysctl.d/99-lichee-router.conf` 开启 ip_forward；`/etc/nftables.conf` 部署 `table ip router`（input 默认 drop、forward br0→end1、masquerade）；部署 `dnsmasq-lan.service` + `/etc/dnsmasq-lan.conf`（DHCP 10.171.172.100–250、DNS 223.5.5.5/180.76.76.76）。
+- 新增模板：`configs/nftables.conf`、`configs/dnsmasq-lan.conf`、`configs/systemd/dnsmasq-lan.service`、`configs/sysctl.d/99-lichee-router.conf`。
+- veth + netns 模拟 LAN 客户端验证：DHCP 分配、dnsmasq 解析、NAT 直查 223.5.5.5 全部通过；更新 `#0003`、`#0004`、`#0015` 文档与状态。
+
 ## [0.1.5] - 2026-12-22
 
 ### Added

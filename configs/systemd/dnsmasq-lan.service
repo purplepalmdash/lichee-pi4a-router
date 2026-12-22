@@ -1,0 +1,14 @@
+[Unit]
+Description=dnsmasq LAN DHCP/DNS for Lichee Pi 4A router
+Documentation=file:///home/dash/Code/lichee-pi4a-router/docs/network-plan.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/dnsmasq-lan.conf
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

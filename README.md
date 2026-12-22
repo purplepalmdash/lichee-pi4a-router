@@ -56,8 +56,8 @@ GitHub 上的 Issues / Projects 看板由本仓库 `issues/` 与 `pm/` 目录同
 | --- | --- | --- | --- | --- |
 | [#0001](issues/0001-verify-nic-ports.md) | 验证板载网口（end0/end1）驱动与链路能力 | P1 | M1 | 已完成 |
 | [#0002](issues/0002-network-topology.md) | 确定软路由网络拓扑与地址规划 | P1 | M1 | 已完成 |
-| [#0003](issues/0003-enable-forwarding-nftables.md) | 开启 IPv4 转发并配置 nftables NAT | P1 | M1 | 待开始 |
-| [#0004](issues/0004-dnsmasq-dhcp-dns.md) | 部署 dnsmasq 提供 DHCP 与 DNS | P1 | M1 | 待开始 |
+| [#0003](issues/0003-enable-forwarding-nftables.md) | 开启 IPv4 转发并配置 nftables NAT | P1 | M1 | 已完成 |
+| [#0004](issues/0004-dnsmasq-dhcp-dns.md) | 部署 dnsmasq 提供 DHCP 与 DNS | P1 | M1 | 已完成 |
 | [#0008](issues/0008-throughput-benchmark.md) | 转发吞吐与性能基线测试 | P1 | M1 | 待开始 |
 | [#0005](issues/0005-wan-access.md) | 配置 WAN 接入（DHCP/PPPoE） | P1 | M2 | 待开始 |
 | [#0007](issues/0007-wifi-ap.md) | 评估并设计板载无线网卡（RTL8723DS）的 AP 模式 | P2 | M2 | 进行中 |
