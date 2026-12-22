@@ -32,7 +32,11 @@ milestone: M5 透明代理与智能分流（Passwall 类）
 ## 验收标准
 
 - [x] 方案对比、条件核对与可行性结论记录到 `docs/transparent-proxy.md`
-- [ ] 用户确认采用 v2rayA 方案后关闭本 Issue
+- [x] 用户确认采用 v2rayA 方案后关闭本 Issue
+
+## 决定（2026-12-22）
+
+用户确认采用 **v2rayA**。本 Issue 关闭，进入 `#0015` 部署与订阅管理。
 
 详见 `docs/transparent-proxy.md`。
 

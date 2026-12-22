@@ -1,0 +1,63 @@
+# v2rayA 部署记录（#0015）
+
+> 日期：2026-12-22 · 设备：Lichee Pi 4A（TH1520，Debian 13 revyos，内核 6.6.137-th1520）
+
+## 安装
+
+| 项 | 值 |
+| --- | --- |
+| 版本 | v2rayA **2.5.18**（`v2raya_core` 基于 xray-core 26.10.31） |
+| 包 | `installer_debian_riscv64_2.5.18.deb`（31,761,412 字节） |
+| 来源 | https://github.com/v2rayA/v2rayA/releases/tag/v2.5.18 |
+| SHA-256 | `b7f2cea94440671c6c85e49739118d3c9c80b90ef57e9b93813007aa7ff9562e`（与 GitHub API asset digest 一致） |
+| 安装命令 | `sudo dpkg -i v2raya_2.5.18_riscv64.deb` |
+
+安装后的文件：
+
+```
+/usr/bin/v2raya                             2.5.18
+/usr/bin/v2raya_core                        2.5.18 (V2RAYA_CORE 2.5.18, based on xray-core 26.10.31)
+/usr/share/v2raya/geoip.dat
+/usr/share/v2raya/geosite.dat
+/usr/lib/systemd/system/v2raya.service
+```
+
+## 服务配置
+
+- 默认 unit 里 `ExecStart=/usr/bin/v2raya --log-disable-timestamp`，监听 `0.0.0.0:2017`。
+- 为避免面板暴露在 WAN 侧，在 LAN 未建好前加了 drop-in，**临时监听 `192.168.1.80:2017`**：
+  - 板子：`/etc/systemd/system/v2raya.service.d/override.conf`
+  - 仓库模板：[configs/v2raya.service.d/override.conf](../configs/v2raya.service.d/override.conf)
+- 启用方式：链接到 `/etc/systemd/system/multi-user.target.wants/v2raya.service`，随后 `service v2raya start`。
+- LAN（`10.171.172.0/24`）建好后，要把监听地址改为 `10.171.172.1:2017` 再重启服务。
+
+当前验证：
+
+```
+pgrep -a v2raya
+2367 /usr/bin/v2raya --log-disable-timestamp --address 192.168.1.80:2017
+ss -lntp | grep 2017
+LISTEN 0 4096 192.168.1.80:2017 0.0.0.0:*
+HTTP GET http://192.168.1.80:2017/ -> 200
+```
+
+## 待用户完成（凭据不入库）
+
+1. 浏览器打开 `http://192.168.1.80:2017`，**立即注册首个管理员账号**（首个注册者为管理员，注册无校验）。
+2. 在“订阅”页面导入订阅链接，设置自动更新间隔。
+3. 节点测速、分组，选择节点。
+4. 后续 `#0016` 再配置透明代理与 DNS 分流。
+
+## 回退 / 卸载
+
+```bash
+sudo service v2raya stop
+sudo rm -f /etc/systemd/system/multi-user.target.wants/v2raya.service
+sudo rm -rf /etc/systemd/system/v2raya.service.d
+sudo dpkg -r v2raya
+```
+
+- 停止服务后，透明代理（若已开启）应随之撤销，LAN 恢复直连。
+- 配置目录 `/etc/v2raya` 与日志 `/var/log/v2raya/`（若存在）按需备份或删除。
+
+> AI生成

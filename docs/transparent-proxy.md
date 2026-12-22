@@ -1,6 +1,7 @@
 # Passwall 类透明代理可行性评估
 
 > 日期：2026-12-22 · 对应 Issue `#0014` · **结论：可行，推荐 v2rayA（最接近 Passwall 的 Debian 方案）**
+> 状态：**用户已确认采用 v2rayA（2026-12-22）**，部署进展见 [v2raya-deploy.md](v2raya-deploy.md)
 
 ## 需求
 

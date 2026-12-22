@@ -2,6 +2,14 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.5] - 2026-12-22
+
+### Added
+
+- 用户确认采用 v2rayA，关闭 `#0014`，进入 `#0015`。
+- 部署 v2rayA 2.5.18（`installer_debian_riscv64_2.5.18.deb`，sha256 校验通过）到板子：`/usr/bin/v2raya` + `/usr/bin/v2raya_core`（xray-core 26.10.31）+ geoip/geosite。
+- 新增 `docs/v2raya-deploy.md` 部署记录与 `configs/v2raya.service.d/override.conf` 模板（当前临时监听 `192.168.1.80:2017`，LAN 就绪后改 `10.171.172.1:2017`）。
+
 ## [0.1.4] - 2026-12-22
 
 ### Added
