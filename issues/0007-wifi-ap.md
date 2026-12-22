@@ -17,17 +17,21 @@ milestone: M2 外网接入与远程访问
 ## 验收标准
 
 - [x] 可行性结论与证据记录到 `docs/wifi-ap.md`
-- [ ] 客户端可连接并拿到 `10.171.172.x` 地址
-- [ ] 无线客户端经板子可访问内网与外网
+- [ ] 客户端可连接并拿到 `10.171.172.x` 地址（AP 已开启，待客户端实测）
+- [ ] 无线客户端经板子可访问内网与外网（待实测）
 - [ ] 吞吐/延迟数据记录到 `docs/benchmark.md`
-- [ ] 配置模板入库（不含密码）
+- [x] 配置模板入库（不含密码）
 
-## 调研结论（2026-12-22）
+## 部署结果（2026-12-22）
 
-- **可行**：`wlan0` 驱动 `rtw_8723ds`，NetworkManager 报告支持 AP/WPA2，仅 2.4GHz（无 5G/6G），802.11n 1T1R 理论上限 150Mbps，实际预计数十 Mbps，适合低速终端/访客，不作主力高速 Wi-Fi。
-- 缺少 `hostapd`、`iw`；已有 `wpa_supplicant`、`dnsmasq`。
-- 推荐方案 A：`hostapd` + `br0`（`end0` + `wlan0`），NetworkManager 仅保留 `end1`（WAN）并解除对 `end0`/`wlan0` 的管理。
-- 备选方案 B：NetworkManager 的 AP/共享模式（自定义网段与桥接较绕）。
-- 详见 `docs/wifi-ap.md`。
+- 安装 `hostapd` 2.10-24+deb13u1（riscv64，来自 Debian trixie 镜像）；2.11-10 需要 `libnl >= 3.11`，板子为 3.7.0 不兼容，故用 2.10。
+- 配置文件 `/etc/hostapd/lan.conf`（chmod 600，密码仅存在板子；模板见 `configs/hostapd-lan.conf.example`）：
+  - `interface=wlan0`、`driver=nl80211`、`bridge=br0`、`hw_mode=g`、`channel=6`、`country_code=CN`、`ieee80211n=1`
+  - `ssid=LicheePi-4A`、`wpa=2`、`wpa_key_mgmt=WPA-PSK`、`rsn_pairwise=CCMP`
+- systemd unit：`hostapd-lan.service`（模板 `configs/systemd/hostapd-lan.service`），已 enabled 并启动。
+- NetworkManager：`nmcli device set wlan0 managed no` + `/etc/NetworkManager/conf.d/99-unmanaged-wlan0.conf`（模板 `configs/NetworkManager/99-unmanaged-wlan0.conf`）。
+- 现场状态：`hostapd_cli status` → `state=ENABLED`、`freq=2437`、`channel=6`、`ssid[0]=LicheePi-4A`、`bssid[0]=2c:05:47:e8:15:d8`；`wlan0` UP LOWER_UP 并已在 `br0` 下；`br0` UP `10.171.172.1/24`。
+- `dnsmasq-lan` 继续在 `br0` 上提供 DHCP/DNS，无线客户端加入后自动与 `end0` 同子网。
+- 待办：用户用客户端连接 SSID `LicheePi-4A`（WPA2-PSK，密码见聊天记录，不入库）验证 DHCP 与上网，随后补充吞吐/延迟数据。
 
 > AI生成

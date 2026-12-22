@@ -73,4 +73,18 @@ device (wlan0): driver supports Access Point (AP) mode
 - 单射频 1x1，不要期望 AP + STA 中继同时高性能。
 - 安全：AP 仅放在 LAN 侧（`br0`），不要桥到 WAN `end1`。
 
+## 实施记录（2026-12-22）
+
+- **hostapd**：从 Debian trixie riscv64 镜像安装 `hostapd_2.10-24+deb13u1`（2.11-10 需要 `libnl>=3.11`，板子 libnl 3.7.0 不兼容）。
+- **配置** `/etc/hostapd/lan.conf`（chmod 600，密码不入库；模板 `configs/hostapd-lan.conf.example`）：
+  `interface=wlan0`、`driver=nl80211`、`bridge=br0`、`hw_mode=g`、`channel=6`、`country_code=CN`、`ieee80211n=1`、`ssid=LicheePi-4A`、`wpa=2`、`wpa_key_mgmt=WPA-PSK`、`rsn_pairwise=CCMP`。
+- **服务**：`hostapd-lan.service`（模板 `configs/systemd/hostapd-lan.service`）已 enabled 并运行。
+- **NetworkManager**：`wlan0` 设为 unmanaged（运行时 `nmcli device set wlan0 managed no` + `/etc/NetworkManager/conf.d/99-unmanaged-wlan0.conf`）。
+- **运行状态**：
+  - `hostapd_cli status` → `state=ENABLED`、`freq=2437`、`channel=6`、`ssid[0]=LicheePi-4A`、`bssid[0]=2c:05:47:e8:15:d8`
+  - `wlan0`：UP、LOWER_UP，`ip link show master br0` 可见 `wlan0` 与 `end0`
+  - `br0`：UP，`10.171.172.1/24`
+  - `dnsmasq-lan`（Dnsmasq 2.90）继续在 `br0` 上服务 DHCP/DNS
+- **待验证**：手机/笔记本连接 `LicheePi-4A`（WPA2-PSK）获取 `10.171.172.x` 并上网；补测吞吐/延迟。
+
 > AI生成

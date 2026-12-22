@@ -1,0 +1,23 @@
+# hostapd AP 模板（#0007）
+# 部署：复制到板子 /etc/hostapd/lan.conf，chmod 600，并替换 wpa_passphrase
+# 板载 wlan0 芯片：Realtek RTL8723DS（rtw_8723ds），仅 2.4GHz，AP 模式已验证驱动支持。
+
+interface=wlan0
+driver=nl80211
+ctrl_interface=/run/hostapd
+ctrl_interface_group=0
+bridge=br0
+
+ssid=LicheePi-4A
+hw_mode=g
+channel=6
+country_code=CN
+ieee80211n=1
+wmm_enabled=1
+
+auth_algs=1
+ignore_broadcast_ssid=0
+wpa=2
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+wpa_passphrase=CHANGE_ME_TO_A_STRONG_PASSPHRASE

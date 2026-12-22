@@ -1,0 +1,14 @@
+[Unit]
+Description=hostapd AP on wlan0 (bridge br0) for Lichee Pi 4A router
+Documentation=file:///home/dash/Code/tele/memory/lichee-pi4a-router/docs/wifi-ap.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/hostapd /etc/hostapd/lan.conf
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

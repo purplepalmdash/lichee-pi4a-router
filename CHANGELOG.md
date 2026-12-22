@@ -2,6 +2,14 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.7] - 2026-12-22
+
+### Added
+
+- 部署板载 Wi-Fi AP（`#0007`）：安装 hostapd 2.10-24+deb13u1（riscv64），`/etc/hostapd/lan.conf`（WPA2-PSK，桥接 `br0`，SSID `LicheePi-4A`，2.4GHz 信道 6），`hostapd-lan.service` enabled 并运行；NetworkManager 将 `wlan0` 设为 unmanaged。
+- AP 状态 `ENABLED`，`wlan0` 已加入 `br0`，`br0` UP（10.171.172.1/24）；`dnsmasq-lan` 继续服务无线客户端 DHCP/DNS。
+- 新增模板：`configs/hostapd-lan.conf.example`、`configs/systemd/hostapd-lan.service`、`configs/NetworkManager/99-unmanaged-wlan0.conf`。
+
 ## [0.1.6] - 2026-12-22
 
 ### Added
