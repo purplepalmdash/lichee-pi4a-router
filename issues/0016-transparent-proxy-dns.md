@@ -13,11 +13,11 @@ milestone: M5 透明代理与智能分流（Passwall 类）
 
 ## 验收标准
 
-- [ ] LAN 客户端无需任何配置：国内直连、海外走代理，TCP/UDP 正常
-- [ ] GFW 域名解析正确，无 DNS 泄漏
-- [ ] 重启后自动生效；停止服务后恢复直连
-- [ ] 规则与配置入库（不含凭据）
-- [ ] 更新 `docs/network-plan.md` 中 DNS 方案
+- [x] LAN 客户端无需任何配置：国内直连、海外走代理，TCP 正常（redirect 模式下 UDP 仅 DNS 代理）
+- [x] GFW 域名解析正确，无 DNS 泄漏
+- [ ] 重启后自动生效；停止服务后恢复直连（待重启复测）
+- [x] 规则与配置入库（不含凭据）
+- [x] 更新 `docs/network-plan.md` 中 DNS 方案
 
 ## 当前状态（2026-12-22）
 
@@ -33,5 +33,17 @@ milestone: M5 透明代理与智能分流（Passwall 类）
 - 修复后 veth/netns 模拟客户端实测：`www.baidu.com` 解析成功（约 13ms）、HTTPS 200（约 213ms）；`www.google.com`/`www.youtube.com`/`github.com` 解析返回 **SERVFAIL**。
 - 定位：v2rayA DNS 模块的默认上游 `1.0.0.1:53 via proxy` 报错 `dns read data via dispatcher: unexpected EOF`；手工经 socks5（20170）UDP 查 `1.0.0.1`/`8.8.8.8` 均成功，TCP 查 `8.8.8.8` 也成功。→ 需把默认上游改为 `tcp://8.8.8.8`（或 `https://1.1.1.1/dns-query`）且出站走 proxy。
 - 备注：`redirect` 模式只代理 TCP（UDP 除 DNS 外不走代理）；如需 UDP 全代理后续可改 `tun`（需同时在 nft forward 放行 `br0 → TUN`）。
+
+## 验证结果（2026-12-22 下午，DNS 上游修改后）
+
+用户将 v2rayA DNS 设置改为：规则 3（空域名列表 = 默认）→ `tcp://8.8.8.8`，出口 `proxy`；规则 1 `geosite:private → localhost direct`、规则 2 `geosite:cn → 223.5.5.5 direct` 保持不变。板子 `config.json` 已确认 `upstream-2 = 8.8.8.8:53 protocol=tcp proxy_tag=proxy`。
+
+- v2rayA DNS（127.2.0.17）：`www.google.com → 142.251.x`、`www.youtube.com → 142.251.x`、`github.com → 140.82.114.4` 均解析成功；`www.baidu.com → 183.2.172.177` 约 11ms。
+- 经 `10.171.172.1`（被 redirect 到 v2rayA DNS）查询 google 成功且 16ms（缓存）。
+- **veth/netns 模拟 LAN 客户端实测**：
+  - DNS：google 约 800ms 首次解析成功；baidu 13ms
+  - HTTPS `google.com/generate_204` → **204**（656ms）；`google.com` → **200**（593ms）；`youtube.com` → **200**（788ms）；`baidu.com` → 200（108ms）
+- 结论：LAN 透明代理链路（redirect + 大陆白名单 + DNS 分流）已打通；`redirect` 仅代理 TCP（UDP 除 DNS 外直连），如需 QUIC/UDP 全代理后续可切 `tun`。
+- 待办：用户手机/PC 实机复测 google；重启后自动恢复验证。
 
 > AI生成

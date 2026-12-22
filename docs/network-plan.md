@@ -96,6 +96,17 @@ flowchart LR
 ### 待办
 
 - [ ] 用户接通 `end0` 到树莓派后，做真实 LAN 客户端端到端复测（DHCP/DNS/NAT）。
-- [ ] LAN 连通后：v2rayA 面板监听改到 `10.171.172.1:2017`，再进入 `#0016` 透明代理与 DNS 分流。
+- [ ] LAN 连通后：v2rayA 面板监听改到 `10.171.172.1:2017`。
+
+### 透明代理与 DNS 实际方案（#0016，2026-12-22）
+
+- **透明代理**：v2rayA `redirect` 模式 + 大陆白名单模式（core 运行中）。v2rayA 自动生成 `table inet v2raya`（prerouting 将 LAN 的 TCP 重定向到本机 52345，DNS 53 重定向到 52353）与 `table inet v2raya_dns`（output 53 重定向到 52353）。
+- **本机防火墙配合**：`table ip router` input 额外放行 `br0 → tcp 52345/52353、udp 52353`，否则重定向流量会被默认 drop。
+- **DNS**：DHCP 仍下发 `223.5.5.5`、`180.76.76.76`；LAN 的 :53 查询在 prerouting 被 v2rayA 截获交由其内置 DNS 模块解析：
+  - `geosite:private` → `127.0.0.1:53`（direct）
+  - `geosite:cn` → `223.5.5.5`（direct）
+  - 其余默认 → `tcp://8.8.8.8`（经 proxy）；原默认 `1.0.0.1:53 via proxy` 的 UDP 方式报 `unexpected EOF`，改用 TCP 后正常
+- **验证**（veth/netns 模拟 LAN 客户端）：google/youtube 解析成功；HTTPS google 204（656ms）、google 200（593ms）、youtube 200（788ms）、baidu 200（108ms）。
+- **限制**：redirect 只代理 TCP；UDP（除 DNS）直连，浏览器 QUIC 会回退 TCP。如需 UDP 全代理可改 `tun`，同时要在 `table ip router` forward 放行 `br0 → TUN`。
 
 > AI生成

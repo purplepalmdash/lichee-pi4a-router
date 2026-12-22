@@ -2,6 +2,13 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.10] - 2026-12-22
+
+### Fixed
+
+- 透明代理打通：用户将 v2rayA DNS 默认上游改为 `tcp://8.8.8.8`（出口 proxy）后，海外域名解析恢复。
+- veth/netns 模拟 LAN 客户端验证：google 204/200、youtube 200、baidu 200；记录到 `#0016` 与 `docs/network-plan.md`。
+
 ## [0.1.9] - 2026-12-22
 
 ### Fixed
