@@ -54,6 +54,26 @@ LAN 表单新增勾选项「强制已连接客户端重新获取 DHCP 地址」�
   - 说明：板子 WAN 位于上级路由器后面，从**互联网**访问还需在上级路由器把该端口转发到 192.168.1.80。
 - 若 LAN 子网/地址修改，后端会提示哪些规则目标不在新子网。
 
+## 4. WiFi SSID / 密码（/config → WiFi 设置）
+
+- 页面顶部展示当前 `SSID`、**当前 WiFi 密码（明文可见，仅已解锁管理员可见）** 与加密方式；下方表单可修改 SSID 和密码。
+- 读写 `/etc/hostapd/lan.conf`（mode 600）：替换 `ssid=` / `wpa_passphrase=` 行，必要时补 `utf8_ssid=1`；校验 SSID `1–32` UTF-8 字节且不含控制字符、密码 `8–63` 个可打印 ASCII 字符。
+- 应用：`service hostapd-lan restart` 后轮询 `hostapd_cli -i wlan0 status` 最多 15 秒，确认 `state=ENABLED` 且 `ssid[0]` 与目标一致（rtw88 的 COUNTRY_UPDATE 启动约需 6 秒）；失败自动回滚旧配置并重启；成功后确保 `wlan0` 仍在 `br0`。
+- 默认 WiFi 配置保存在板子 `/etc/luci-lite/defaults.json`（root 600，含默认 WiFi 密码，**不入库**；仓库提供模板 `configs/luci-lite-defaults.example.json`）。
+- 实测：SSID 改为 `LicheePi-4A-Test`、密码改为临时测试值 → 约 5.9s 返回成功，`hostapd_cli status` → `state=ENABLED`、`ssid[0]=LicheePi-4A-Test`、`wlan0` 仍在 `br0`；随后 Factory Reset 恢复 `LicheePi-4A` 与原默认密码。
+
+## 5. Factory Reset（/config 页面底部）
+
+- 按钮 **Factory Reset（恢复出厂设置）**；点击后二次确认，前端调用 `POST /api/factory-reset`（body `{confirm:"RESET"}`，仍需管理密码）。
+- 默认值来自板子 `/etc/luci-lite/defaults.json`，重置内容：
+  - **LAN** → `10.171.172.1/24`（当前不同时调用 `apply_lan_config`，含 nmcli 应用、wlan0 回桥、DHCP 平移、masquerade、v2rayA 重启）；
+  - **DHCP** → `10.171.172.100 – 10.171.172.250`，租期 `12h`；
+  - **WiFi** → 默认 SSID / 密码（重启 hostapd）；
+  - **端口转发** → 清空全部规则（`port-forwards.json` 与 `table ip port_forward`）。
+- **不修改**：v2rayA 订阅/节点配置、管理密码、SSH、系统与软件包、v2rayA 透明代理设置。
+- 若 LAN 或 DHCP 有变化，会强制客户端重新获取 DHCP（清租约/踢 WiFi/重置 end0）。
+- 实测：先把 DHCP 改为 `24h`、WiFi 改为测试值并保留 1 条端口转发 → Factory Reset 耗时约 6.1s，结果为 DHCP `12h`、WiFi 默认、端口转发 0 条、`hostapd` ENABLED、`wlan0` 仍在 `br0`；测试后已恢复原端口转发规则。
+
 ## 文件与代码
 
 | 文件 | 作用 |

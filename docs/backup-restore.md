@@ -20,7 +20,7 @@
 - `/etc/NetworkManager/system-connections/{lan-bridge,lan-port-end0}.nmconnection`
 - `/etc/NetworkManager/conf.d/99-unmanaged-wlan0.conf`
 - `/etc/v2raya`（config.json、v2raya.db/-wal/-shm、数据软链；**含订阅与节点配置**）
-- `/etc/luci-lite`（管理密码、端口转发规则 JSON；**含凭据**）
+- `/etc/luci-lite`（管理密码、默认配置 `defaults.json`、端口转发规则 JSON；**含凭据**）
 - `/etc/nftables.d`（端口转发 nft 规则文件）
 
 > 备份包含 WiFi 密码、v2rayA 订阅/节点配置等敏感内容：产物权限 `600`、放在板子 `/root/router-backups/`，**禁止提交到 Git 仓库或外传**。仓库内只保留脚本与脱敏模板。

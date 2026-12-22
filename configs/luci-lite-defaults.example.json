@@ -1,0 +1,15 @@
+{
+  "lan": {
+    "address": "10.171.172.1",
+    "netmask": "255.255.255.0"
+  },
+  "dhcp": {
+    "start": "10.171.172.100",
+    "end": "10.171.172.250",
+    "lease_hours": 12
+  },
+  "wifi": {
+    "ssid": "LicheePi-4A",
+    "password": "CHANGE_ME_WIFI_PASSWORD"
+  }
+}

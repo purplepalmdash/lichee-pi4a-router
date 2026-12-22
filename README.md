@@ -67,6 +67,7 @@ GitHub 上的 Issues / Projects 看板由本仓库 `issues/` 与 `pm/` 目录同
 | [#0011](issues/0011-backup-config.md) | 配置备份与恢复脚本 | P2 | M3 | 已完成 |
 | [#0019](issues/0019-status-dashboard.md) | 部署 2018 端口 LuCI 风格状态面板 | P2 | M3 | 已完成 |
 | [#0020](issues/0020-config-management.md) | 2018 面板：LAN/DHCP/端口转发配置 | P2 | M3 | 已完成 |
+| [#0021](issues/0021-wifi-config-factory-reset.md) | 2018 面板：WiFi SSID/密码修改与 Factory Reset | P2 | M3 | 已完成 |
 | [#0013](issues/0013-github-publish.md) | 发布项目到 GitHub（仓库、看板、CI） | P1 | M4 | 待开始 |
 | [#0014](issues/0014-transparent-proxy-research.md) | 评估 Passwall 类透明代理方案（订阅 + 透明代理 + 分流） | P2 | M5 | 已完成（采用 v2rayA） |
 | [#0015](issues/0015-deploy-v2raya.md) | 部署 v2rayA 与订阅管理 | P2 | M5 | 已完成 |

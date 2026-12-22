@@ -2,6 +2,15 @@
 
 本项目变更记录格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.1.23] - 2026-12-22
+
+### Added
+
+- `/config` 新增 **WiFi 设置** 标签：显示当前 SSID 与默认 WiFi 密码（明文，仅管理员解锁后可见），可修改 SSID/密码；校验后改写 `/etc/hostapd/lan.conf` 并重启 `hostapd-lan`（轮询最长 15s 确认 ENABLED+SSID，失败回滚）。
+- `/config` 底部新增 **Factory Reset**：二次确认后一键恢复 LAN 10.171.172.1/24、DHCP .100–.250/12h、WiFi 默认 SSID/密码、清空端口转发（不改 v2rayA 订阅/管理密码/SSH）。
+- 默认配置存 `/etc/luci-lite/defaults.json`（root 600，不入库）；仓库新增占位模板 `configs/luci-lite-defaults.example.json`。
+- 新增 `#0021` 文档与记录；实测 WiFi 修改（5.9s）、Factory Reset（6.1s）通过并恢复原端口转发规则。
+
 ## [0.1.22] - 2026-12-22
 
 ### Changed

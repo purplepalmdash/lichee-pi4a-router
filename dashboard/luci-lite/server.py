@@ -43,6 +43,8 @@ PF_JSON = LUCI_CONF_DIR / "port-forwards.json"
 PF_NFT = Path("/etc/nftables.d/port-forwards.nft")
 DNSMASQ_CONF = Path("/etc/dnsmasq-lan.conf")
 NFT_BASE_CONF = Path("/etc/nftables.conf")
+HOSTAPD_CONF = Path("/etc/hostapd/lan.conf")
+DEFAULTS_JSON = LUCI_CONF_DIR / "defaults.json"
 NFT_CMD = shutil.which("nft") or "/usr/sbin/nft"
 SERVICE_CMD = shutil.which("service") or "/usr/sbin/service"
 NMCLI_CMD = shutil.which("nmcli") or "/usr/bin/nmcli"
@@ -821,6 +823,13 @@ def validate_pf_rules(rules, lan_net, lan_gateway):
     return out
 
 
+def read_hostapd_conf():
+    text = HOSTAPD_CONF.read_text(encoding="utf-8", errors="replace")
+    ms = re.search(r"^ssid=(.*)$", text, re.M)
+    mp = re.search(r"^wpa_passphrase=(.*)$", text, re.M)
+    return {"text": text, "ssid": ms.group(1).strip() if ms else "", "password": mp.group(1).strip() if mp else ""}
+
+
 def get_config_snapshot():
     lan_ip, prefix = iface_ipv4("br0")
     if not lan_ip:
@@ -829,6 +838,7 @@ def get_config_snapshot():
     net = iface.network
     ds = read_dnsmasq_conf()
     lease_hours = lease_to_hours(ds["lease_raw"])
+    wc = read_hostapd_conf()
     gw = ""
     rt = run_cmd(["ip", "route", "show", "default"])
     m = re.search(r"\bvia\s+(\S+)", rt)
@@ -849,6 +859,12 @@ def get_config_snapshot():
             "router": ds["router"] or str(iface.ip),
         },
         "portforwards": read_pf_rules(),
+        "wifi": {
+            "iface": "wlan0",
+            "ssid": wc["ssid"],
+            "password": wc["password"],
+            "encryption": "WPA2-PSK (CCMP)",
+        },
     }
 
 
@@ -1110,6 +1126,106 @@ def apply_lan_config(data):
     return get_config_snapshot(), warnings
 
 
+def apply_wifi_config(data):
+    cur = read_hostapd_conf()
+    ssid = str(data.get("ssid", "")).strip()
+    password = str(data.get("password", ""))
+    if not ssid:
+        raise ValueError("SSID 不能为空")
+    if any(ord(ch) < 32 for ch in ssid):
+        raise ValueError("SSID 不能包含控制字符")
+    if len(ssid.encode("utf-8")) > 32:
+        raise ValueError("SSID 最长 32 字节（UTF-8）")
+    if not re.fullmatch(r"[\x20-\x7E]{8,63}", password):
+        raise ValueError("WiFi 密码需为 8–63 个可打印 ASCII 字符")
+    if ssid == cur["ssid"] and password == cur["password"]:
+        return get_config_snapshot(), ["WiFi 配置未变化，未重启 hostapd"]
+    text = cur["text"]
+    new_text = re.sub(r"^ssid=.*$", lambda m: "ssid=" + ssid, text, flags=re.M)
+    new_text = re.sub(r"^wpa_passphrase=.*$", lambda m: "wpa_passphrase=" + password, new_text, flags=re.M)
+    if not re.search(r"^utf8_ssid=", new_text, re.M):
+        new_text = new_text.rstrip("\n") + "\nutf8_ssid=1\n"
+    elif any(ord(ch) > 127 for ch in ssid):
+        new_text = re.sub(r"^utf8_ssid=.*$", "utf8_ssid=1", new_text, flags=re.M)
+    atomic_write(HOSTAPD_CONF, new_text, 0o600)
+    r = subprocess.run([SERVICE_CMD, "hostapd-lan", "restart"], capture_output=True, text=True, timeout=20)
+    st = {}
+    deadline = time.time() + 15.0
+    while time.time() < deadline:
+        time.sleep(0.5)
+        st = parse_kv(run_cmd([HOSTAPD_CLI, "-i", "wlan0", "status"]))
+        if st.get("state") == "ENABLED":
+            break
+    if r.returncode != 0 or st.get("state") != "ENABLED" or st.get("ssid[0]", ssid) != ssid:
+        atomic_write(HOSTAPD_CONF, text, 0o600)
+        subprocess.run([SERVICE_CMD, "hostapd-lan", "restart"], capture_output=True, text=True, timeout=20)
+        raise RuntimeError("hostapd-lan 重启/校验失败，已回滚配置: " + (r.stderr or r.stdout).strip()[:160])
+    attach_wlan0_to_bridge()
+    return get_config_snapshot(), ["WiFi SSID/密码已更新，客户端需要重新连接"]
+
+
+def read_defaults():
+    try:
+        d = json.loads(DEFAULTS_JSON.read_text(encoding="utf-8"))
+    except Exception as e:
+        raise RuntimeError("缺少或无法读取默认配置 /etc/luci-lite/defaults.json: %r" % e)
+    for k in ("lan", "dhcp", "wifi"):
+        if k not in d:
+            raise RuntimeError("defaults.json 缺少 %s 配置" % k)
+    return d
+
+
+def apply_factory_reset(data):
+    if str(data.get("confirm", "")).upper() != "RESET":
+        raise ValueError("需要 confirm=RESET 才能执行恢复出厂设置")
+    d = read_defaults()
+    cur = get_config_snapshot()
+    warnings = []
+    lan_changed = (
+        cur["lan"]["address"] != d["lan"]["address"]
+        or cur["lan"]["prefix"] != prefix_from_mask(d["lan"].get("netmask", "255.255.255.0"))
+    )
+    if lan_changed:
+        cur, w = apply_lan_config({
+            "address": d["lan"]["address"],
+            "netmask": d["lan"].get("netmask", "255.255.255.0"),
+            "force_clients": True,
+        })
+        warnings += w
+    dhcp_changed = (
+        cur["dhcp"]["start"] != d["dhcp"]["start"]
+        or cur["dhcp"]["end"] != d["dhcp"]["end"]
+        or float(cur["dhcp"]["lease_hours"]) != float(d["dhcp"]["lease_hours"])
+    )
+    if dhcp_changed:
+        cur, w = apply_dhcp_config(d["dhcp"])
+        warnings += w
+    wifi_changed = (
+        cur["wifi"]["ssid"] != d["wifi"]["ssid"]
+        or cur["wifi"]["password"] != d["wifi"]["password"]
+    )
+    if wifi_changed:
+        cur, w = apply_wifi_config(d["wifi"])
+        warnings += w
+    if read_pf_rules():
+        apply_pf_rules([])
+        warnings.append("已清空全部端口转发规则")
+    if (lan_changed or dhcp_changed) and not lan_changed:
+        deauth, wired = kick_clients_for_dhcp()
+        part = []
+        if deauth:
+            part.append("WiFi 重认证 %d 台" % deauth)
+        if wired:
+            part.append("有线口 end0 链路重置")
+        if part:
+            warnings.append("已强制客户端重新获取 DHCP：" + "、".join(part))
+    if not warnings:
+        warnings.append("配置已经是出厂默认状态")
+    else:
+        warnings.append("Factory Reset 完成：LAN 10.171.172.1/24、DHCP 默认范围/租期、WiFi 默认 SSID/密码、端口转发已清空（v2rayA 订阅/节点、管理密码、SSH 未改动）")
+    return get_config_snapshot(), warnings
+
+
 # --------------------------------------------------------------------------- #
 # HTTP
 # --------------------------------------------------------------------------- #
@@ -1211,6 +1327,12 @@ class Handler(BaseHTTPRequestHandler):
                 rules = data.get("rules", [])
                 clean = apply_pf_rules(rules)
                 self.send_json(200, {"ok": True, "config": get_config_snapshot(), "rules": clean, "warnings": []})
+            elif path == "/api/wifi":
+                cfg, warnings = apply_wifi_config(data)
+                self.send_json(200, {"ok": True, "config": cfg, "warnings": warnings})
+            elif path == "/api/factory-reset":
+                cfg, warnings = apply_factory_reset(data)
+                self.send_json(200, {"ok": True, "config": cfg, "warnings": warnings})
             else:
                 self.send_json(404, {"ok": False, "error": "未知接口"})
         except ValueError as e:

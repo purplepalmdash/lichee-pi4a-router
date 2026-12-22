@@ -110,6 +110,7 @@
     <div class="tabs">
       <button data-tab="lan" class="active">LAN 接口</button>
       <button data-tab="dhcp">DHCP 服务器</button>
+      <button data-tab="wifi">WiFi 设置</button>
       <button data-tab="pf">端口转发</button>
     </div>
 
@@ -191,6 +192,37 @@
       </div>
     </section>
 
+    <!-- WiFi -->
+    <section id="tab-wifi" class="tabpane">
+      <h2>无线（WiFi）</h2>
+      <div class="panel" style="margin-bottom:16px">
+        <table class="luci kv">
+          <tbody>
+            <tr><th>无线网卡</th><td>wlan0 · Realtek RTL8723DS（802.11n，2.4GHz）</td></tr>
+            <tr><th>当前 SSID</th><td id="wifi-cur-ssid" class="mono">-</td></tr>
+            <tr><th>当前密码（默认可见）</th><td id="wifi-cur-password" class="mono">-</td></tr>
+            <tr><th>加密方式</th><td>WPA2-PSK（CCMP）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="form-row">
+          <label for="wifi-ssid">WiFi 名称（SSID）</label>
+          <div><input type="text" id="wifi-ssid" placeholder="LicheePi-4A" autocomplete="off">
+            <div class="hint">1–32 字节（UTF-8），不能包含控制字符 / 换行</div></div>
+        </div>
+        <div class="form-row">
+          <label for="wifi-password">WiFi 密码</label>
+          <div><input type="text" id="wifi-password" placeholder="8–63 位可打印 ASCII" autocomplete="off" spellcheck="false">
+            <div class="hint">8–63 个可打印 ASCII 字符（明文显示，仅已解锁的管理员可见）</div></div>
+        </div>
+        <div class="note">保存后会重启 `hostapd-lan`，所有无线客户端会断开并需要重新连接；已连接的无线终端也会被要求重新获取地址。</div>
+        <div class="actions">
+          <button class="btn primary" id="btn-wifi-save">保存并应用 WiFi</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Port forwards -->
     <section id="tab-pf" class="tabpane">
       <h2>防火墙 - 端口转发（Port Forwards）</h2>
@@ -225,6 +257,24 @@
         <button class="btn primary" id="btn-pf-save">保存并应用</button>
         <button class="btn" id="btn-pf-reset">重置</button>
         <span class="muted" id="pf-dirty"></span>
+      </div>
+    </section>
+
+    <!-- Factory reset -->
+    <section id="factory-reset" style="margin-top:30px">
+      <h2>恢复出厂设置（Factory Reset）</h2>
+      <div class="card" style="border-color:#e2b3ad;background:#fffafa">
+        <p style="margin-top:0">一键清除本面板管理的配置，恢复到初始状态：</p>
+        <ul style="margin:6px 0 10px 18px">
+          <li>LAN 接口：<span class="mono">10.171.172.1/24</span></li>
+          <li>DHCP 服务器：<span class="mono">10.171.172.100 – 10.171.172.250</span>，租期 <span class="mono">12</span> 小时</li>
+          <li>WiFi：SSID 与密码恢复默认值</li>
+          <li>端口转发：清空全部规则</li>
+        </ul>
+        <p class="muted">不会修改：v2rayA 订阅 / 节点配置、管理密码、SSH、系统与软件包以及 v2rayA 透明代理设置。执行期间网络与 WiFi 会短暂中断，LAN/WiFi 客户端需要重新获取地址。</p>
+        <div class="actions">
+          <button class="btn danger" id="btn-factory-reset">Factory Reset（恢复出厂设置）</button>
+        </div>
       </div>
     </section>
   </div>
@@ -302,6 +352,11 @@ function renderLan() {
   $('dhcp-start').value = d.start || '';
   $('dhcp-end').value = d.end || '';
   $('dhcp-lease').value = d.lease_hours;
+  const wf = cfg.wifi || {};
+  $('wifi-cur-ssid').textContent = wf.ssid || '-';
+  $('wifi-cur-password').textContent = wf.password || '-';
+  $('wifi-ssid').value = wf.ssid || '';
+  $('wifi-password').value = wf.password || '';
 }
 
 function pfMarkDirty(v) {
@@ -441,6 +496,36 @@ function resetPf() {
   pfMarkDirty(false); closePfEditor(); renderPf();
 }
 
+async function saveWifi() {
+  const body = { ssid: $('wifi-ssid').value.trim(), password: $('wifi-password').value };
+  if (!body.ssid) { alert('SSID 不能为空'); return; }
+  if (body.password.length < 8 || body.password.length > 63) { alert('WiFi 密码需为 8–63 个字符'); return; }
+  if (!confirm('确认修改 WiFi 并应用？\nhostapd-lan 将重启，所有无线客户端会断开并需要重新连接。')) return;
+  $('btn-wifi-save').disabled = true;
+  try {
+    const j = await apiFetch('/api/wifi', { method: 'POST', body });
+    cfg = j.config; renderLan();
+    showMsg('WiFi 已更新：SSID = ' + cfg.wifi.ssid + '（密码已保存）' + (j.warnings && j.warnings.length ? '\n' + j.warnings.join('\n') : ''), true);
+  } catch (e) {
+    showMsg('WiFi 修改失败：' + e.message, false);
+  } finally { $('btn-wifi-save').disabled = false; }
+}
+
+async function factoryReset() {
+  if (!confirm('确定执行 Factory Reset？\n将清除 LAN / DHCP / WiFi / 端口转发的自定义配置，恢复到初始默认值。\n执行期间网络与 WiFi 会短暂中断，且无法撤销。')) return;
+  if (!confirm('再次确认：真的要恢复出厂设置吗？')) return;
+  $('btn-factory-reset').disabled = true;
+  try {
+    const j = await apiFetch('/api/factory-reset', { method: 'POST', body: { confirm: 'RESET' } });
+    cfg = j.config;
+    pfRules = (cfg.portforwards || []).map(x => Object.assign({}, x));
+    pfMarkDirty(false); closePfEditor(); renderPf(); renderLan();
+    showMsg('已恢复出厂设置。' + (j.warnings && j.warnings.length ? '\n' + j.warnings.join('\n') : ''), true);
+  } catch (e) {
+    showMsg('Factory Reset 失败：' + e.message, false);
+  } finally { $('btn-factory-reset').disabled = false; }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   $('btn-login').addEventListener('click', login);
   $('login-pwd').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
@@ -448,6 +533,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
   $('btn-lan-save').addEventListener('click', saveLan);
   $('btn-dhcp-save').addEventListener('click', saveDhcp);
+  $('btn-wifi-save').addEventListener('click', saveWifi);
+  $('btn-factory-reset').addEventListener('click', factoryReset);
   $('btn-pf-add').addEventListener('click', () => openPfEditor(-1));
   $('btn-pf-save').addEventListener('click', savePf);
   $('btn-pf-reset').addEventListener('click', resetPf);
