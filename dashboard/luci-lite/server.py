@@ -911,8 +911,8 @@ def apply_dhcp_config(data):
         hours_f = float(data.get("lease_hours"))
     except Exception:
         raise ValueError("租期必须是数字（小时）")
-    if hours_f != int(hours_f) or not (1 <= hours_f <= 8760):
-        raise ValueError("租期必须为 1–8760 的整数小时")
+    if hours_f != int(hours_f) or not (1 <= hours_f <= 87600):
+        raise ValueError("租期必须为 1–87600 的整数小时（60 天=1440，360 天=8640，500 天=12000）")
     lease_raw = "%dh" % int(hours_f)
 
     text = DNSMASQ_CONF.read_text(encoding="utf-8", errors="replace")

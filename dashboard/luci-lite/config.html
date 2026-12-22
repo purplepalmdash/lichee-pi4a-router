@@ -181,8 +181,9 @@
         </div>
         <div class="form-row">
           <label for="dhcp-lease">租期（小时）</label>
-          <div><input type="number" id="dhcp-lease" min="1" max="8760" step="1" placeholder="12">
-            <div class="hint">1–8760 的整数小时；会写入 dnsmasq 配置（例如 12h）并重启 dnsmasq-lan</div></div>
+          <div><input type="number" id="dhcp-lease" min="1" max="87600" step="1" placeholder="12">
+            <div class="hint">1–87600 的整数小时；会写入 dnsmasq 配置（例如 12h）并重启 dnsmasq-lan</div>
+            <div class="hint">参考：60 天 = 1440 小时 · 100 天 = 2400 小时 · 360 天 = 8640 小时 · 500 天 = 12000 小时</div></div>
         </div>
         <div class="actions">
           <button class="btn primary" id="btn-dhcp-save">保存并应用 DHCP</button>
